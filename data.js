@@ -233,3 +233,14 @@ const LEVELS = {
 };
 
 const LEVEL_ORDER = ['starter', 'beginnerA', 'elementaryB', 'preIntermediateC'];
+
+// Level tiap kelompok, dibaca dari materi pertemuan tutor di EkskulSDCQ.
+// Bisa diubah lewat halaman Tutors bila kelompoknya berganti level.
+const TUTOR_LEVELS = {
+  'Ms. Khoerunnisa': 'starter',
+  'Ms. Adek Afrisilia': 'beginnerA',
+  'Ms. Najwa Azka Khairani': 'beginnerA',
+  'Ms. Dila Nur Azizah': 'elementaryB',
+  'Ms. Karina Vega Irawan': 'elementaryB',
+  'Mr. Dimas Hudda': 'preIntermediateC',
+};

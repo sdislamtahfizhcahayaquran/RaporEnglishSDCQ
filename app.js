@@ -16,6 +16,10 @@ const term = () => app.terms.find((t) => t.id === app.termId) || null;
 const locked = () => !!term()?.locked;
 const termLabel = (t) => `${t.academic_year} · Semester ${t.semester} · ${PERIOD_LABEL[t.period]}`;
 const current = () => app.rows.find((r) => r.student_id === app.currentId) || null;
+const tutorLevel = (name) => app.tutors[name]?.level || TUTOR_LEVELS[name] || '';
+// Belum disentuh tutor: aman untuk disesuaikan levelnya otomatis.
+const untouched = (r) => !(r.strengths || []).length && !(r.next_steps || []).length
+  && !SKILLS.some((k) => r.shields?.[k.id]) && !r.comment;
 const isComplete = (r) => !!(r.gender && SKILLS.every((k) => r.shields?.[k.id]) && r.readiness && r.comment);
 
 /* ---------- Toast ---------- */
@@ -84,13 +88,15 @@ async function syncRoster({ quiet = false } = {}) {
       const r = existing.get(f.student_id) || {};
       if (!f.class_name) f.class_name = r.class_name || '';
       if (!f.gender) f.gender = r.gender || '';
+      const tl = tutorLevel(f.tutor_name);
+      if (existing.has(f.student_id)) f.level = tl && untouched(r) ? tl : r.level;
     });
     const fresh = found.filter((f) => !existing.has(f.student_id));
     const changed = found.filter((f) => {
       const r = existing.get(f.student_id);
       return r && (r.student_name !== f.student_name || r.tutor_name !== f.tutor_name
         || r.assignment_id !== f.assignment_id || r.attendance !== f.attendance || r.meetings !== f.meetings
-        || (r.class_name || '') !== f.class_name || (r.gender || '') !== f.gender);
+        || (r.class_name || '') !== f.class_name || (r.gender || '') !== f.gender || r.level !== f.level);
     });
 
     if (fresh.length) {
@@ -101,7 +107,7 @@ async function syncRoster({ quiet = false } = {}) {
       past.forEach((p) => { if (!last.has(p.student_id)) last.set(p.student_id, p); });
       await db.insert('reports', fresh.map((f) => {
         const p = last.get(f.student_id) || {};
-        return { ...f, term_id: t.id, level: app.tutors[f.tutor_name]?.level || p.level || 'starter', gender: f.gender || p.gender || '', class_name: f.class_name || p.class_name || '' };
+        return { ...f, term_id: t.id, level: tutorLevel(f.tutor_name) || p.level || 'starter', gender: f.gender || p.gender || '', class_name: f.class_name || p.class_name || '' };
       }), { upsert: true, onConflict: 'term_id,student_id' });
     }
     if (changed.length) {
@@ -308,8 +314,8 @@ function renderEditor() {
     </div>
 
     ${step(1, 'Level and tests', done[0], `
-      ${app.tutors[r.tutor_name]?.level ? `
-      <p class="level-line">Level <b>${esc(L.name)}</b> · Cambridge ${esc(L.exam)}${r.level !== app.tutors[r.tutor_name].level ? ' <span class="muted">(different from the group)</span>' : ''}</p>
+      ${tutorLevel(r.tutor_name) ? `
+      <p class="level-line">Level <b>${esc(L.name)}</b> · Cambridge ${esc(L.exam)}${r.level !== tutorLevel(r.tutor_name) ? ' <span class="muted">(different from the group)</span>' : ''}</p>
       <details class="adjust"><summary>Change level for this student only</summary>
         ${seg('level', LEVEL_ORDER.map((k) => [k, LEVELS[k].name]), r.level, dis)}</details>` : `
       <div class="field"><span class="field-label">Level</span>
@@ -470,7 +476,7 @@ function renderTutors() {
       <label>Group level</label>
       <select data-level ${locked() ? 'disabled' : ''}>
         <option value="">Choose level</option>
-        ${LEVEL_ORDER.map((k) => `<option value="${k}" ${t.level === k ? 'selected' : ''}>${LEVELS[k].name} · Cambridge ${LEVELS[k].exam}</option>`).join('')}
+        ${LEVEL_ORDER.map((k) => `<option value="${k}" ${tutorLevel(n) === k ? 'selected' : ''}>${LEVELS[k].name} · Cambridge ${LEVELS[k].exam}</option>`).join('')}
       </select>
       <label>Signature</label>
       ${seg('sign_mode', [['wet', 'Wet ink'], ['digital', 'Digital']], t.sign_mode, false)}
