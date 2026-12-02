@@ -1,0 +1,60 @@
+/* Printed report — the format approved by the school. */
+.sheet {
+  --green: #1b7a3e; --green-dark: #0f5a2c; --green-soft: #e6f3ea; --lime: #8cc63f;
+  --ink: #1f2a24; --muted: #5f6b64; --line: #d7ded9;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+#print-area { display: none; }
+body.show-print #print-area { display: block; padding: 0 20px 60px; }
+#print-area .empty { color: #8aa39a; }
+
+.sheet { position: relative; width: 210mm; min-height: 297mm; margin: 18px auto; background: #fff; padding: 13mm 16mm 11mm;
+  box-shadow: 0 20px 60px rgba(0,0,0,.45); font-size: 11pt; line-height: 1.45; color: var(--ink); display: flex; flex-direction: column; border-radius: 4px; }
+@media (max-width: 860px) { .sheet { width: 100%; min-height: 0; padding: 16px; } }
+.sheet.draft::before { content: "DRAFT"; position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-24deg);
+  font: 700 110pt/1 'Space Grotesk', sans-serif; color: rgba(27, 122, 62, .06); pointer-events: none; letter-spacing: .1em; }
+.sheet table { width: 100%; border-collapse: collapse; }
+.r-head { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid var(--green); padding-bottom: 10px; }
+.r-head img { width: 64px; height: 64px; }
+.r-school { font-weight: 700; color: var(--green-dark); letter-spacing: .5px; text-transform: uppercase; font-size: 10pt; }
+.r-title { font-size: 18pt; font-weight: 700; }
+.r-sub { color: var(--muted); font-size: 10pt; }
+.r-info { margin-top: 14px; }
+.r-info th, .r-info td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.r-info th { color: var(--muted); font-weight: 400; width: 16%; }
+.sheet h3 { display: flex; align-items: center; gap: 8px; font-size: 12.5pt; color: var(--green-dark); margin: 16px 0 8px; }
+.sheet h3 span { width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #fff; font-size: 10pt; display: inline-flex; align-items: center; justify-content: center; }
+.r-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.r-summary > div { background: var(--green-soft); border-radius: 10px; padding: 10px 12px; }
+.r-summary small { display: block; color: var(--muted); font-size: 9.5pt; }
+.r-summary strong { display: block; font-size: 15pt; color: var(--green-dark); margin: 2px 0; }
+.r-summary em { display: block; font-style: normal; font-size: 9.5pt; color: var(--ink); }
+.r-skills td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.r-skills tr:first-child td { border-top: 1px solid var(--line); }
+.r-skills .sk { width: 26%; }
+.r-skills .sk small { display: block; color: var(--muted); font-size: 9.5pt; }
+.r-skills .sh { width: 25%; }
+.r-skills .sh b { display: block; font-size: 9.5pt; color: var(--green-dark); margin-top: 2px; }
+.r-shields { display: flex; gap: 2px; }
+.sheet .shield { width: 18px; height: 21px; fill: #fff; stroke: #9fb3a6; stroke-width: 1.6; }
+.sheet .shield.on { fill: var(--lime); stroke: var(--green); }
+.r-legend { color: var(--muted); font-size: 9pt; margin: 6px 0 0; }
+.r-attr th { color: var(--muted); font-weight: 400; font-size: 10pt; padding: 4px; border-bottom: 1px solid var(--line); }
+.r-attr td { text-align: center; padding: 6px 4px; font-weight: 600; }
+.r-comment { border-left: 4px solid var(--lime); background: #fafcfa; padding: 10px 14px; min-height: 60px; }
+.r-place { text-align: right; margin-top: 18px; font-size: 10pt; }
+.r-sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: auto; padding-top: 10px; text-align: center; font-size: 10pt; }
+.r-sign span { color: var(--muted); }
+.r-sign b { position: relative; display: block; height: 56px; }
+.r-sign b img { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); max-height: 84px; max-width: 100%; }
+.r-sign em { position: relative; display: block; font-style: normal; border-top: 1px solid var(--ink); padding-top: 3px; font-weight: 600; }
+
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  #print-area { display: block !important; padding: 0 !important; }
+  .sheet { margin: 0; box-shadow: none; border-radius: 0; width: 210mm; height: 297mm; min-height: 0; overflow: hidden; page-break-after: always; break-after: page; }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
