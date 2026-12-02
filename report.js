@@ -2,6 +2,7 @@
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || 'The student';
 const GROUP = { L: 'Banin', P: 'Banat' };
+const GENDER_CODE = { Banin: 'L', Banat: 'P' };
 const classLabel = (r) => [r.class_name, GROUP[r.gender]].filter(Boolean).join(' ');
 const PERIOD_LABEL = { MID: 'Mid-term', END: 'End of semester' };
 

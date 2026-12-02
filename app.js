@@ -74,15 +74,23 @@ async function syncRoster({ quiet = false } = {}) {
       (roster.students || []).forEach((s) => found.push({
         student_id: s.id, student_name: s.full_name, tutor_name: tutorName, assignment_id: a.id,
         attendance: hadir.has(s.id) ? hadir.get(s.id) : null, meetings,
+        class_name: s.class_name || '', gender: GENDER_CODE[s.gender_group] || '',
       }));
     }));
 
     const existing = new Map(app.rows.map((r) => [r.student_id, r]));
+    // Kelas & Banin/Banat dari CQlass; bila kosong pakai nilai yang sudah ada.
+    found.forEach((f) => {
+      const r = existing.get(f.student_id) || {};
+      if (!f.class_name) f.class_name = r.class_name || '';
+      if (!f.gender) f.gender = r.gender || '';
+    });
     const fresh = found.filter((f) => !existing.has(f.student_id));
     const changed = found.filter((f) => {
       const r = existing.get(f.student_id);
       return r && (r.student_name !== f.student_name || r.tutor_name !== f.tutor_name
-        || r.assignment_id !== f.assignment_id || r.attendance !== f.attendance || r.meetings !== f.meetings);
+        || r.assignment_id !== f.assignment_id || r.attendance !== f.attendance || r.meetings !== f.meetings
+        || (r.class_name || '') !== f.class_name || (r.gender || '') !== f.gender);
     });
 
     if (fresh.length) {
@@ -93,7 +101,7 @@ async function syncRoster({ quiet = false } = {}) {
       past.forEach((p) => { if (!last.has(p.student_id)) last.set(p.student_id, p); });
       await db.insert('reports', fresh.map((f) => {
         const p = last.get(f.student_id) || {};
-        return { ...f, term_id: t.id, level: p.level || 'starter', gender: p.gender || '', class_name: p.class_name || '' };
+        return { ...f, term_id: t.id, level: p.level || 'starter', gender: f.gender || p.gender || '', class_name: f.class_name || p.class_name || '' };
       }), { upsert: true, onConflict: 'term_id,student_id' });
     }
     if (changed.length) {
@@ -268,7 +276,7 @@ function renderEditor() {
         <label>Group</label>
         ${seg('gender', [['L', 'Banin'], ['P', 'Banat']], r.gender, dis)}
         <div class="two">
-          <div><label>Class</label><input data-f="class_name" value="${esc(r.class_name)}" placeholder="3" ${d}></div>
+          <div><label>Class</label><input data-f="class_name" value="${esc(r.class_name)}" placeholder="3A" ${d}></div>
           <div><label>Level</label><select data-f="level" ${d}>${LEVEL_ORDER.map((k) => `<option value="${k}" ${k === r.level ? 'selected' : ''}>${LEVELS[k].name}</option>`).join('')}</select></div>
         </div>
         <p class="muted small">${esc(L.score)} · Target: Cambridge ${esc(L.exam)}</p>
