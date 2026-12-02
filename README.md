@@ -18,7 +18,7 @@ Aplikasi rapor ekskul English Club SD Islam Tahfizh Cahaya Qur'an (jalur Cambrid
 ## Setup database (sekali saja)
 
 1. Buka Supabase, lalu **SQL Editor → New query**.
-2. Tempel isi `supabase/setup.sql`, ganti teks password admin di baris paling bawah, lalu klik **Run**.
+2. Tempel isi `setup.sql`, ganti teks password admin di baris paling bawah, lalu klik **Run**.
 
 ## Deploy
 
