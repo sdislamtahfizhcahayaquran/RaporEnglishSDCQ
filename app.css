@@ -209,6 +209,9 @@ main { max-width: 1320px; margin: 0 auto; padding: 22px 24px 60px; }
 .progress-bar { flex: 1; height: 8px; border-radius: 8px; background: var(--panel-2); overflow: hidden; }
 .progress-bar i { display: block; height: 100%; background: var(--gold); transition: width .25s; }
 .cls { color: var(--navy); font-weight: 600; }
+.level-line { margin: 0; font-size: 14px; }
+.level-line b { color: var(--navy); }
+.tutor select { margin-bottom: 2px; }
 .step { border: 1px solid var(--stroke); border-radius: var(--radius); padding: 16px 18px 18px; margin-bottom: 14px; background: #fff; }
 .step.done { border-color: #cfe3d7; background: #fbfdfc; }
 .step header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }

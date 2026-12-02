@@ -101,7 +101,7 @@ async function syncRoster({ quiet = false } = {}) {
       past.forEach((p) => { if (!last.has(p.student_id)) last.set(p.student_id, p); });
       await db.insert('reports', fresh.map((f) => {
         const p = last.get(f.student_id) || {};
-        return { ...f, term_id: t.id, level: p.level || 'starter', gender: f.gender || p.gender || '', class_name: f.class_name || p.class_name || '' };
+        return { ...f, term_id: t.id, level: app.tutors[f.tutor_name]?.level || p.level || 'starter', gender: f.gender || p.gender || '', class_name: f.class_name || p.class_name || '' };
       }), { upsert: true, onConflict: 'term_id,student_id' });
     }
     if (changed.length) {
@@ -308,8 +308,12 @@ function renderEditor() {
     </div>
 
     ${step(1, 'Level and tests', done[0], `
+      ${app.tutors[r.tutor_name]?.level ? `
+      <p class="level-line">Level <b>${esc(L.name)}</b> · Cambridge ${esc(L.exam)}${r.level !== app.tutors[r.tutor_name].level ? ' <span class="muted">(different from the group)</span>' : ''}</p>
+      <details class="adjust"><summary>Change level for this student only</summary>
+        ${seg('level', LEVEL_ORDER.map((k) => [k, LEVELS[k].name]), r.level, dis)}</details>` : `
       <div class="field"><span class="field-label">Level</span>
-        ${seg('level', LEVEL_ORDER.map((k) => [k, LEVELS[k].name]), r.level, dis)}</div>
+        ${seg('level', LEVEL_ORDER.map((k) => [k, LEVELS[k].name]), r.level, dis)}</div>`}
       <div class="field-row">
         <div class="field"><span class="field-label">${isEnd ? 'Checkpoint score' : 'Mid-term test score'}</span>
           <input class="score" type="number" inputmode="numeric" min="0" max="100" data-f="checkpoint" value="${r.checkpoint ?? ''}" placeholder="0–100" ${d}></div>
@@ -439,6 +443,18 @@ function renderPrint() {
 $('#btn-print').addEventListener('click', () => { renderPrint(); window.print(); });
 
 /* ---------- Tutors ---------- */
+// Level ditentukan per kelompok tutor: semua siswa tutor itu ikut levelnya.
+async function applyTutorLevel(name, level) {
+  const t = term();
+  if (!t || t.locked) return 0;
+  const moved = await request(
+    `${DB_URL}/rest/v1/reports?term_id=eq.${encodeURIComponent(t.id)}&tutor_name=eq.${encodeURIComponent(name)}&level=neq.${level}`,
+    { method: 'PATCH', body: { level, strengths: [], next_steps: [] }, headers: { Prefer: 'return=representation' } },
+  ) || [];
+  moved.forEach((m) => { const r = app.rows.find((x) => x.student_id === m.student_id); if (r) Object.assign(r, m); });
+  return moved.length;
+}
+
 function renderTutors() {
   const names = tutorNames();
   $('#tutor-grid').innerHTML = names.length ? names.map((n) => {
@@ -451,6 +467,11 @@ function renderTutors() {
         <div><b>${esc(n)}</b><span class="muted">${done}/${rows.length} reports complete</span></div>
       </div>
       <div class="bar"><i style="width:${rows.length ? (done / rows.length) * 100 : 0}%"></i></div>
+      <label>Group level</label>
+      <select data-level ${locked() ? 'disabled' : ''}>
+        <option value="">Choose level</option>
+        ${LEVEL_ORDER.map((k) => `<option value="${k}" ${t.level === k ? 'selected' : ''}>${LEVELS[k].name} · Cambridge ${LEVELS[k].exam}</option>`).join('')}
+      </select>
       <label>Signature</label>
       ${seg('sign_mode', [['wet', 'Wet ink'], ['digital', 'Digital']], t.sign_mode, false)}
       ${t.sign_mode === 'digital' ? `
@@ -470,6 +491,20 @@ function renderTutors() {
       } catch (e) { toast(e.message, 'err'); }
     };
     $$('[data-seg=sign_mode] button', card).forEach((b) => b.addEventListener('click', () => save({ sign_mode: b.dataset.v })));
+    $('[data-level]', card).addEventListener('change', async (e) => {
+      const level = e.target.value;
+      if (!level) return;
+      try {
+        await db.insert('tutors', [{ name, level }], { upsert: true, onConflict: 'name' });
+        app.tutors[name] = { ...(app.tutors[name] || { name, sign_mode: 'wet', signature: '' }), level };
+        const n = await applyTutorLevel(name, level);
+        renderAll();
+        toast(n ? `${n} student${n > 1 ? 's' : ''} moved to ${LEVELS[level].name}` : 'Saved', 'ok');
+      } catch (err) {
+        toast(/level/i.test(err.message) ? 'Run the tutor-level SQL update in Supabase first' : err.message, 'err');
+        renderTutors();
+      }
+    });
     $('input[type=file]', card)?.addEventListener('change', async (e) => {
       try { save({ sign_mode: 'digital', signature: await imageToDataUrl(e.target.files[0]) }); } catch (err) { toast(err.message, 'err'); }
     });
