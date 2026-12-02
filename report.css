@@ -44,9 +44,9 @@ body.show-print #print-area { display: block; padding: 0 20px 60px; }
 .r-comment { border-left: 4px solid var(--lime); background: #fafcfa; padding: 10px 14px; min-height: 60px; }
 .r-place { text-align: right; margin-top: 18px; font-size: 10pt; }
 .r-sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: auto; padding-top: 10px; text-align: center; font-size: 10pt; }
-.r-sign span { color: var(--muted); }
-.r-sign b { position: relative; display: block; height: 56px; }
-.r-sign b img { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); max-height: 84px; max-width: 100%; }
+.r-sign span { display: block; color: var(--muted); }
+.r-sign b { position: relative; display: block; height: 70px; margin-top: 4px; }
+.r-sign b img { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); max-height: 74px; max-width: 100%; object-fit: contain; }
 .r-sign em { position: relative; display: block; font-style: normal; border-top: 1px solid var(--ink); padding-top: 3px; font-weight: 600; }
 
 @page { size: A4; margin: 0; }
