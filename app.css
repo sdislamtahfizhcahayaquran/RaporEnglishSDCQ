@@ -203,3 +203,36 @@ main { max-width: 1320px; margin: 0 auto; padding: 22px 24px 60px; }
   .two { grid-template-columns: 1fr; }
   .filters { grid-template-columns: 1fr; }
 }
+
+/* Guided form */
+.progress { display: flex; align-items: center; gap: 12px; margin: -4px 0 16px; font-size: 13px; color: var(--muted); }
+.progress-bar { flex: 1; height: 8px; border-radius: 8px; background: var(--panel-2); overflow: hidden; }
+.progress-bar i { display: block; height: 100%; background: var(--gold); transition: width .25s; }
+.cls { color: var(--navy); font-weight: 600; }
+.step { border: 1px solid var(--stroke); border-radius: var(--radius); padding: 16px 18px 18px; margin-bottom: 14px; background: #fff; }
+.step.done { border-color: #cfe3d7; background: #fbfdfc; }
+.step header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.step h4 { margin: 0; font-family: var(--display); font-size: 18px; font-weight: 600; color: var(--navy); }
+.step-num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 700; font-size: 13px; background: var(--navy); color: #fff; }
+.step.done .step-num { background: var(--green); }
+.hint { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.field { margin-top: 10px; }
+.field-label { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin: 12px 0 6px; }
+.field .field-label { margin-top: 0; }
+.field-row { display: flex; gap: 14px; flex-wrap: wrap; }
+.field-row .field { flex: 1; min-width: 160px; }
+input.score { max-width: 140px; font-size: 16px; font-weight: 600; }
+.seg button { padding: 9px 10px; }
+.attr-list { display: grid; gap: 8px; }
+.attr-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 12px; }
+.attr-row b { font-weight: 500; }
+.quick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.adjust { margin-top: 12px; font-size: 13px; }
+.adjust summary { cursor: pointer; color: var(--muted); padding: 4px 0; }
+.adjust summary:hover { color: var(--navy-2); }
+.adjust summary b { color: var(--navy); }
+.adjust .seg { margin-top: 8px; max-width: 360px; }
+.adjust.profile { padding: 4px 2px; }
+.ed-foot { display: flex; justify-content: flex-end; margin-top: 6px; }
+.ed-foot .primary { padding: 11px 22px; font-size: 15px; }
+@media (max-width: 560px) { .attr-row { grid-template-columns: 1fr; gap: 4px; } }

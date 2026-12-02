@@ -200,8 +200,10 @@ function fillFilterOptions() {
   const tutorOpts = tutorNames().map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
   const levelOpts = LEVEL_ORDER.map((k) => `<option value="${k}">${LEVELS[k].name}</option>`).join('');
   for (const id of ['#f-tutor', '#p-tutor']) {
-    const el = $(id); const v = el.value;
+    const el = $(id); let v = el.value;
+    if (id === '#f-tutor' && !app.tutorRestored) { app.tutorRestored = true; try { v = localStorage.getItem('tutor') || ''; } catch (e) { /* ignore */ } }
     el.innerHTML = `<option value="">All tutors</option>${tutorOpts}`; el.value = v;
+    if (el.value !== v) el.value = '';
   }
   for (const id of ['#f-level', '#p-level']) {
     const el = $(id); const v = el.value;
@@ -238,6 +240,7 @@ function renderList() {
   }));
 }
 ['#search', '#f-tutor', '#f-level', '#f-group'].forEach((s) => $(s).addEventListener('input', renderList));
+$('#f-tutor').addEventListener('change', (e) => { try { localStorage.setItem('tutor', e.target.value); } catch (err) { /* ignore */ } });
 $('#btn-sync').addEventListener('click', () => syncRoster());
 
 /* ---------- Editor ---------- */
@@ -246,11 +249,35 @@ function seg(name, options, value, disabled) {
     `<button type="button" data-v="${esc(v)}" class="${String(value) === String(v) ? 'on' : ''}" ${disabled ? 'disabled' : ''}>${esc(l)}</button>`).join('')}</div>`;
 }
 
+function stepsDone(r) {
+  const needFinal = term()?.period === 'END';
+  return [
+    !!(r.readiness && r.checkpoint != null && (!needFinal || r.final_test != null)),
+    SKILLS.every((k) => r.shields?.[k.id]),
+    ATTRIBUTES.every((a) => r.attributes?.[a]),
+    !!(r.comment && r.comment.trim()),
+  ];
+}
+
+function nextStudentId() {
+  const list = filtered('f');
+  const i = list.findIndex((r) => r.student_id === app.currentId);
+  const after = [...list.slice(i + 1), ...list.slice(0, Math.max(i, 0))];
+  return (after.find((r) => !isComplete(r)) || list[i + 1] || null)?.student_id || null;
+}
+
+function step(n, title, done, body) {
+  return `<section class="step ${done ? 'done' : ''}">
+    <header><span class="step-num">${done ? '&#10003;' : n}</span><h4>${title}</h4></header>
+    ${body}
+  </section>`;
+}
+
 function renderEditor() {
   const el = $('#editor');
   const r = current();
   if (!r) {
-    el.innerHTML = `<div class="placeholder"><img src="logo-cq.png" alt=""><p>Select a student</p></div>`;
+    el.innerHTML = `<div class="placeholder"><img src="logo-cq.png" alt=""><p>Choose a student from the list</p></div>`;
     return;
   }
   const L = LEVELS[r.level] || LEVELS.starter;
@@ -258,11 +285,16 @@ function renderEditor() {
   const d = dis ? 'disabled' : '';
   const sh = r.shields || {};
   const auto = autoGrade(sh);
+  const done = stepsDone(r);
+  const count = done.filter(Boolean).length;
+  const isEnd = term()?.period === 'END';
+  const cls = classLabel(r);
+
   el.innerHTML = `
     <div class="ed-head">
       <div>
         <h2>${esc(r.student_name)}</h2>
-        <p class="muted">${esc(r.tutor_name)} · ${r.attendance != null ? `${r.attendance}/${r.meetings || '-'} meetings` : 'No attendance yet'}</p>
+        <p class="muted">${cls ? `<b class="cls">${esc(cls)}</b> · ` : ''}${esc(r.tutor_name)} · ${r.attendance != null ? `${r.attendance}/${r.meetings || '-'} meetings` : 'No attendance yet'}</p>
       </div>
       <div class="ed-actions">
         <span id="save-state" class="save-state">${dis ? 'Locked' : ''}</span>
@@ -270,58 +302,65 @@ function renderEditor() {
       </div>
     </div>
 
-    <div class="cards">
-      <div class="card">
-        <h4>Profile</h4>
-        <label>Group</label>
-        ${seg('gender', [['L', 'Banin'], ['P', 'Banat']], r.gender, dis)}
-        <div class="two">
-          <div><label>Class</label><input data-f="class_name" value="${esc(r.class_name)}" placeholder="3A" ${d}></div>
-          <div><label>Level</label><select data-f="level" ${d}>${LEVEL_ORDER.map((k) => `<option value="${k}" ${k === r.level ? 'selected' : ''}>${LEVELS[k].name}</option>`).join('')}</select></div>
-        </div>
-        <p class="muted small">${esc(L.score)} · Target: Cambridge ${esc(L.exam)}</p>
-      </div>
+    <div class="progress">
+      <div class="progress-bar"><i style="width:${count * 25}%"></i></div>
+      <span>${count === 4 ? 'Report complete' : `${count} of 4 steps done`}</span>
+    </div>
 
-      <div class="card">
-        <h4>Tests</h4>
-        <div class="two">
-          <div><label>Checkpoint · meeting 8</label><input type="number" min="0" max="100" data-f="checkpoint" value="${r.checkpoint ?? ''}" ${d}></div>
-          ${term()?.period === 'END' ? `<div><label>Final test · meeting 16</label><input type="number" min="0" max="100" data-f="final_test" value="${r.final_test ?? ''}" ${d}></div>` : ''}
-        </div>
-        <label>Cambridge exam readiness</label>
-        ${seg('readiness', Object.entries(READINESS_SHORT), r.readiness, dis)}
+    ${step(1, 'Level and tests', done[0], `
+      <div class="field"><span class="field-label">Level</span>
+        ${seg('level', LEVEL_ORDER.map((k) => [k, LEVELS[k].name]), r.level, dis)}</div>
+      <div class="field-row">
+        <div class="field"><span class="field-label">${isEnd ? 'Checkpoint score' : 'Mid-term test score'}</span>
+          <input class="score" type="number" inputmode="numeric" min="0" max="100" data-f="checkpoint" value="${r.checkpoint ?? ''}" placeholder="0–100" ${d}></div>
+        ${isEnd ? `<div class="field"><span class="field-label">Final test score</span>
+          <input class="score" type="number" inputmode="numeric" min="0" max="100" data-f="final_test" value="${r.final_test ?? ''}" placeholder="0–100" ${d}></div>` : ''}
       </div>
+      <div class="field"><span class="field-label">Ready for Cambridge ${esc(L.exam)}?</span>
+        ${seg('readiness', Object.entries(READINESS_SHORT), r.readiness, dis)}</div>
+    `)}
 
-      <div class="card wide">
-        <h4>English skills</h4>
-        ${SKILLS.map((k) => `
-          <div class="skill">
-            <div><b>${k.label}</b><small>${k.id_label}</small></div>
-            <div class="shield-pick" data-skill="${k.id}">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v="${i}" ${d} aria-label="${i}">${shieldSvg(i <= (sh[k.id] || 0))}</button>`).join('')}</div>
-            <span class="skill-label">${sh[k.id] ? SHIELD_LABELS[sh[k.id]] : ''}</span>
-          </div>`).join('')}
-        <div class="grade-row">
-          <span>Grade for CQlass</span>
-          ${seg('grade_override', [['', `Auto${auto ? ` (${auto})` : ''}`], ['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']], r.grade_override || '', dis)}
-        </div>
-      </div>
+    ${step(2, 'English skills', done[1], `
+      <p class="hint">Tap the shields: 1 = beginning, 5 = outstanding.</p>
+      ${SKILLS.map((k) => `
+        <div class="skill">
+          <div><b>${k.label}</b><small>${k.id_label}</small></div>
+          <div class="shield-pick" data-skill="${k.id}">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v="${i}" ${d} aria-label="${i}">${shieldSvg(i <= (sh[k.id] || 0))}</button>`).join('')}</div>
+          <span class="skill-label">${sh[k.id] ? SHIELD_LABELS[sh[k.id]] : ''}</span>
+        </div>`).join('')}
+      <details class="adjust" ${r.grade_override ? 'open' : ''}>
+        <summary>Grade ${auto ? `<b>${auto}</b> is set automatically` : 'is set automatically'} · change</summary>
+        ${seg('grade_override', [['', 'Auto'], ['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']], r.grade_override || '', dis)}
+      </details>
+    `)}
 
-      <div class="card wide">
-        <h4>Attitude in class</h4>
-        <div class="attr-grid">
-          ${ATTRIBUTES.map((a) => `<div><label>${a}</label><select data-attr="${a}" ${d}><option value="">–</option>${ATTRIBUTE_SCALE.map((v) => `<option ${r.attributes?.[a] === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`).join('')}
-        </div>
+    ${step(3, 'Attitude in class', done[2], `
+      ${dis ? '' : `<div class="quick">Same for all: ${ATTRIBUTE_SCALE.slice(0, 3).map((v) => `<button type="button" class="ghost small" data-all="${v}">${v}</button>`).join('')}</div>`}
+      <div class="attr-list">
+        ${ATTRIBUTES.map((a) => `<div class="attr-row"><b>${a}</b>${seg(`attr:${a}`, ATTRIBUTE_SCALE.map((v) => [v, v]), r.attributes?.[a] || '', dis)}</div>`).join('')}
       </div>
+    `)}
 
-      <div class="card wide">
-        <h4>Tutor's comment</h4>
-        <label>Strengths</label>
-        <div class="chips" data-arr="strengths">${L.strengths.map((t, i) => `<button type="button" data-v="${i}" class="${(r.strengths || []).includes(i) ? 'on' : ''}" ${d}>${esc(pron(t, r.gender))}</button>`).join('')}</div>
-        <label>Next steps</label>
-        <div class="chips" data-arr="next_steps">${L.nextSteps.map((t, i) => `<button type="button" data-v="${i}" class="${(r.next_steps || []).includes(i) ? 'on' : ''}" ${d}>${esc(pron(t, r.gender))}</button>`).join('')}</div>
-        <div class="comment-head"><label>Comment</label><button type="button" class="ghost small" id="btn-compose" ${d}>Write from selection</button></div>
-        <textarea data-f="comment" rows="4" ${d}>${esc(r.comment)}</textarea>
+    ${step(4, "Tutor's comment", done[3], `
+      <p class="hint">Pick what fits. The comment writes itself, and you can still edit it.</p>
+      <span class="field-label">Strengths</span>
+      <div class="chips" data-arr="strengths">${L.strengths.map((t, i) => `<button type="button" data-v="${i}" class="${(r.strengths || []).includes(i) ? 'on' : ''}" ${d}>${esc(pron(t, r.gender))}</button>`).join('')}</div>
+      <span class="field-label">Next steps</span>
+      <div class="chips" data-arr="next_steps">${L.nextSteps.map((t, i) => `<button type="button" data-v="${i}" class="${(r.next_steps || []).includes(i) ? 'on' : ''}" ${d}>${esc(pron(t, r.gender))}</button>`).join('')}</div>
+      <span class="field-label">Comment</span>
+      <textarea data-f="comment" rows="4" ${d}>${esc(r.comment)}</textarea>
+    `)}
+
+    <details class="adjust profile">
+      <summary>Class and group ${cls ? `(${esc(cls)})` : '— not set'} · change</summary>
+      <div class="field-row">
+        <div class="field"><span class="field-label">Group</span>${seg('gender', [['L', 'Banin'], ['P', 'Banat']], r.gender, dis)}</div>
+        <div class="field"><span class="field-label">Class</span><input data-f="class_name" value="${esc(r.class_name)}" placeholder="3A" ${d}></div>
       </div>
+    </details>
+
+    <div class="ed-foot">
+      <button type="button" class="primary" id="btn-next">Next student &rarr;</button>
     </div>`;
 
   const id = r.student_id;
@@ -329,44 +368,57 @@ function renderEditor() {
     const ga = autoGrade(r.shields);
     return { grade_auto: ga, grade: r.grade_override || ga };
   };
+  const rerender = () => { renderEditor(); renderList(); };
 
   $$('[data-f]', el).forEach((inp) => inp.addEventListener('input', () => {
     const f = inp.dataset.f;
     let v = inp.value;
-    if (f === 'checkpoint' || f === 'final_test') v = v === '' ? null : Number(v);
-    const fields = { [f]: v };
-    if (f === 'level') Object.assign(fields, { strengths: [], next_steps: [] });
-    patch(id, fields);
-    if (f === 'level') { renderEditor(); renderList(); }
+    if (f === 'checkpoint' || f === 'final_test') v = v === '' ? null : Math.max(0, Math.min(100, Number(v)));
+    patch(id, { [f]: v });
   }));
+  $$('[data-f]', el).forEach((inp) => inp.addEventListener('change', rerender));
   $$('[data-seg]', el).forEach((g) => $$('button', g).forEach((b) => b.addEventListener('click', () => {
     const f = g.dataset.seg;
     const v = b.dataset.v;
-    const fields = { [f]: f === 'grade_override' ? v : (r[f] === v ? '' : v) };
-    if (f === 'grade_override') { r.grade_override = v; Object.assign(fields, updateGrade()); }
-    patch(id, fields);
-    renderEditor(); renderList();
+    if (f.startsWith('attr:')) {
+      const a = f.slice(5);
+      patch(id, { attributes: { ...r.attributes, [a]: r.attributes?.[a] === v ? '' : v } });
+    } else if (f === 'grade_override') {
+      r.grade_override = v;
+      patch(id, { grade_override: v, ...updateGrade() });
+    } else if (f === 'level') {
+      if (r.level !== v) patch(id, { level: v, strengths: [], next_steps: [] });
+    } else {
+      patch(id, { [f]: r[f] === v ? '' : v });
+    }
+    rerender();
   })));
+  $$('[data-all]', el).forEach((b) => b.addEventListener('click', () => {
+    patch(id, { attributes: Object.fromEntries(ATTRIBUTES.map((a) => [a, b.dataset.all])) });
+    rerender();
+  }));
   $$('.shield-pick', el).forEach((p) => $$('button', p).forEach((b) => b.addEventListener('click', () => {
     const k = p.dataset.skill; const v = Number(b.dataset.v);
     r.shields = { ...r.shields, [k]: r.shields?.[k] === v ? 0 : v };
     patch(id, { shields: r.shields, ...updateGrade() });
-    renderEditor(); renderList();
+    rerender();
   })));
-  $$('[data-attr]', el).forEach((s) => s.addEventListener('input', () => {
-    patch(id, { attributes: { ...r.attributes, [s.dataset.attr]: s.value } });
-  }));
   $$('.chips', el).forEach((c) => $$('button', c).forEach((b) => b.addEventListener('click', () => {
     const f = c.dataset.arr; const v = Number(b.dataset.v);
+    const before = composeComment(r);
+    const untouched = !r.comment || r.comment.trim() === before;
     const arr = r[f] || [];
-    patch(id, { [f]: arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v].sort((a, b2) => a - b2) });
-    b.classList.toggle('on');
+    const fields = { [f]: arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v].sort((a, b2) => a - b2) };
+    if (untouched) fields.comment = composeComment({ ...r, ...fields });
+    patch(id, fields);
+    rerender();
   })));
-  $('#btn-compose', el)?.addEventListener('click', () => {
-    const text = composeComment(r);
-    $('textarea[data-f=comment]', el).value = text;
-    patch(id, { comment: text });
-    renderList();
+  $('#btn-next', el).addEventListener('click', () => {
+    const next = nextStudentId();
+    if (!next) { toast('All students in this list are complete', 'ok'); return; }
+    app.currentId = next; rerender();
+    $(`#student-list li[data-id="${CSS.escape(next)}"]`)?.scrollIntoView({ block: 'nearest' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 }
 
