@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>English Club Report · SD CQ</title>
+  <link rel="icon" href="logo-cq.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/report.css">
+</head>
+<body>
+  <div class="backdrop no-print" aria-hidden="true"></div>
+
+  <header class="topbar no-print">
+    <div class="brand">
+      <img src="logo-cq.png" alt="SD Cahaya Qur'an">
+      <div>
+        <strong>English Club Report</strong>
+        <span>SD Islam Tahfizh Cahaya Qur'an</span>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="students" class="active">Students</button>
+      <button data-view="print">Print</button>
+      <button data-view="tutors">Tutors</button>
+      <button data-view="admin">Admin</button>
+    </nav>
+    <div class="term">
+      <select id="term-select" aria-label="Term"></select>
+      <span id="lock-badge" class="badge"></span>
+    </div>
+  </header>
+
+  <main class="no-print">
+    <section id="view-students" class="view active">
+      <div class="students">
+        <aside class="glass list-panel">
+          <div class="stats" id="stats"></div>
+          <input id="search" type="search" placeholder="Search student" autocomplete="off">
+          <div class="filters">
+            <select id="f-tutor"><option value="">All tutors</option></select>
+            <select id="f-level"><option value="">All levels</option></select>
+            <select id="f-group"><option value="">All groups</option><option value="L">Banin</option><option value="P">Banat</option></select>
+          </div>
+          <ul id="student-list" class="student-list"></ul>
+          <div class="sync">
+            <span id="sync-status"></span>
+            <button id="btn-sync" class="ghost small">Sync roster</button>
+          </div>
+        </aside>
+        <section class="glass editor" id="editor"></section>
+      </div>
+    </section>
+
+    <section id="view-print" class="view">
+      <div class="glass toolbar">
+        <select id="p-tutor"><option value="">All tutors</option></select>
+        <select id="p-level"><option value="">All levels</option></select>
+        <select id="p-group"><option value="">All groups</option><option value="L">Banin</option><option value="P">Banat</option></select>
+        <span id="p-count" class="muted"></span>
+        <button id="btn-print" class="primary">Print reports</button>
+      </div>
+    </section>
+
+    <section id="view-tutors" class="view">
+      <div class="tutor-grid" id="tutor-grid"></div>
+    </section>
+
+    <section id="view-admin" class="view">
+      <div id="admin"></div>
+    </section>
+  </main>
+
+  <div id="print-area"></div>
+  <div id="toast" class="toast no-print" role="status"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
