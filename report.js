@@ -107,7 +107,7 @@ function reportHtml(r, ctx) {
       ${SKILLS.map((k) => {
         const v = Number(shields[k.id] || 0);
         return `<tr>
-          <td class="sk"><strong>${k.label}</strong><small>${k.id_label}</small></td>
+          <td class="sk"><strong>${k.label}</strong></td>
           <td class="sh"><div class="r-shields">${[1, 2, 3, 4, 5].map((i) => shieldSvg(i <= v)).join('')}</div><b>${v ? SHIELD_LABELS[v] : '—'}</b></td>
           <td>${esc(pron(candoFor(r.level, k.id, v), r.gender))}</td></tr>`;
       }).join('')}

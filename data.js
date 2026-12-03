@@ -2,9 +2,9 @@
 // SD Islam Tahfizh Cahaya Qur'an (Starter, Beginner A, Elementary B, Pre-Intermediate C).
 
 const SKILLS = [
-  { id: 'listening', label: 'Listening', id_label: 'Mendengarkan' },
-  { id: 'readwrite', label: 'Reading & Writing', id_label: 'Membaca & menulis' },
-  { id: 'speaking', label: 'Speaking', id_label: 'Berbicara' },
+  { id: 'listening', label: 'Listening' },
+  { id: 'readwrite', label: 'Reading & Writing' },
+  { id: 'speaking', label: 'Speaking' },
 ];
 
 // Skala shield ala hasil ujian Cambridge YLE (1–5 per skill).

@@ -335,7 +335,7 @@ function renderEditor() {
       <p class="hint">Tap the shields: 1 = beginning, 5 = outstanding.</p>
       ${SKILLS.map((k) => `
         <div class="skill">
-          <div><b>${k.label}</b><small>${k.id_label}</small></div>
+          <div><b>${k.label}</b></div>
           <div class="shield-pick" data-skill="${k.id}">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v="${i}" ${d} aria-label="${i}">${shieldSvg(i <= (sh[k.id] || 0))}</button>`).join('')}</div>
           <span class="skill-label">${sh[k.id] ? SHIELD_LABELS[sh[k.id]] : ''}</span>
         </div>`).join('')}
