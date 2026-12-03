@@ -36,12 +36,16 @@ function candoFor(level, skill, v) {
 }
 
 // Kesiapan ujian dari nilai tes: akhir semester pakai final test (kalau belum ada, checkpoint).
-const READY_MIN = 80;
-const NEARLY_MIN = 60;
+// Ready juga butuh ketiga skill minimal 4 shield; kalau belum, turun jadi nearly.
+const READY_MIN = 85;
+const NEARLY_MIN = 65;
+const READY_SHIELDS = 4;
 function autoReadiness(r, period) {
   const score = period === 'END' ? (r.final_test ?? r.checkpoint) : r.checkpoint;
   if (score == null || score === '') return '';
-  return score >= READY_MIN ? 'ready' : score >= NEARLY_MIN ? 'nearly' : 'notyet';
+  if (score < NEARLY_MIN) return 'notyet';
+  if (score < READY_MIN) return 'nearly';
+  return SKILLS.every((k) => Number(r.shields?.[k.id] || 0) >= READY_SHIELDS) ? 'ready' : 'nearly';
 }
 
 // Predikat A–D untuk CQlass: rata-rata tiga shield.

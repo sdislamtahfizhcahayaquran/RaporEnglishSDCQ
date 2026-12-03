@@ -328,7 +328,7 @@ function renderEditor() {
       </div>
       <div class="field"><span class="field-label">Ready for Cambridge ${esc(L.exam)}?</span>
         ${seg('readiness', Object.entries(READINESS_SHORT), r.readiness, dis)}
-        <p class="hint small-gap">Filled from the ${isEnd ? 'final test' : 'test'} score: ${READY_MIN}+ ready, ${NEARLY_MIN}–${READY_MIN - 1} nearly ready, below ${NEARLY_MIN} not yet. Tap to change.</p></div>
+        <p class="hint small-gap">Filled from the ${isEnd ? 'final test' : 'test'} score: ${READY_MIN}+ ready (with ${READY_SHIELDS}+ shields in every skill), ${NEARLY_MIN}–${READY_MIN - 1} nearly ready, below ${NEARLY_MIN} not yet. Tap to change.</p></div>
     `)}
 
     ${step(2, 'English skills', done[1], `
@@ -419,8 +419,11 @@ function renderEditor() {
   }));
   $$('.shield-pick', el).forEach((p) => $$('button', p).forEach((b) => b.addEventListener('click', () => {
     const k = p.dataset.skill; const v = Number(b.dataset.v);
+    const period = term()?.period;
+    const before = autoReadiness(r, period);
     r.shields = { ...r.shields, [k]: r.shields?.[k] === v ? 0 : v };
-    patch(id, { shields: r.shields, ...updateGrade() });
+    const ready = (!r.readiness || r.readiness === before) ? { readiness: autoReadiness(r, period) } : {};
+    patch(id, { shields: r.shields, ...updateGrade(), ...ready });
     rerender();
   })));
   $$('.chips', el).forEach((c) => $$('button', c).forEach((b) => b.addEventListener('click', () => {
