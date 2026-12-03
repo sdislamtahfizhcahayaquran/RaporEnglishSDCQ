@@ -238,3 +238,4 @@ input.score { max-width: 140px; font-size: 16px; font-weight: 600; }
 .ed-foot { display: flex; justify-content: flex-end; margin-top: 6px; }
 .ed-foot .primary { padding: 11px 22px; font-size: 15px; }
 @media (max-width: 560px) { .attr-row { grid-template-columns: 1fr; gap: 4px; } }
+.hint.small-gap { margin: 6px 0 0; font-size: 12px; }

@@ -327,7 +327,8 @@ function renderEditor() {
           <input class="score" type="number" inputmode="numeric" min="0" max="100" data-f="final_test" value="${r.final_test ?? ''}" placeholder="0–100" ${d}></div>` : ''}
       </div>
       <div class="field"><span class="field-label">Ready for Cambridge ${esc(L.exam)}?</span>
-        ${seg('readiness', Object.entries(READINESS_SHORT), r.readiness, dis)}</div>
+        ${seg('readiness', Object.entries(READINESS_SHORT), r.readiness, dis)}
+        <p class="hint small-gap">Filled from the ${isEnd ? 'final test' : 'test'} score: ${READY_MIN}+ ready, ${NEARLY_MIN}–${READY_MIN - 1} nearly ready, below ${NEARLY_MIN} not yet. Tap to change.</p></div>
     `)}
 
     ${step(2, 'English skills', done[1], `
@@ -383,8 +384,17 @@ function renderEditor() {
   $$('[data-f]', el).forEach((inp) => inp.addEventListener('input', () => {
     const f = inp.dataset.f;
     let v = inp.value;
-    if (f === 'checkpoint' || f === 'final_test') v = v === '' ? null : Math.max(0, Math.min(100, Number(v)));
-    patch(id, { [f]: v });
+    const fields = {};
+    if (f === 'checkpoint' || f === 'final_test') {
+      v = v === '' ? null : Math.max(0, Math.min(100, Number(v)));
+      const period = term()?.period;
+      const before = autoReadiness(r, period);
+      if (!r.readiness || r.readiness === before) {
+        fields.readiness = autoReadiness({ ...r, [f]: v }, period);
+        $$('[data-seg=readiness] button', el).forEach((b) => b.classList.toggle('on', b.dataset.v === fields.readiness));
+      }
+    }
+    patch(id, { [f]: v, ...fields });
   }));
   $$('[data-f]', el).forEach((inp) => inp.addEventListener('change', rerender));
   $$('[data-seg]', el).forEach((g) => $$('button', g).forEach((b) => b.addEventListener('click', () => {

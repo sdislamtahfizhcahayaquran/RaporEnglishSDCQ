@@ -35,6 +35,15 @@ function candoFor(level, skill, v) {
   return v >= 4 ? c[0] : v === 3 ? c[1] : c[2];
 }
 
+// Kesiapan ujian dari nilai tes: akhir semester pakai final test (kalau belum ada, checkpoint).
+const READY_MIN = 80;
+const NEARLY_MIN = 60;
+function autoReadiness(r, period) {
+  const score = period === 'END' ? (r.final_test ?? r.checkpoint) : r.checkpoint;
+  if (score == null || score === '') return '';
+  return score >= READY_MIN ? 'ready' : score >= NEARLY_MIN ? 'nearly' : 'notyet';
+}
+
 // Predikat A–D untuk CQlass: rata-rata tiga shield.
 function autoGrade(shields) {
   const v = SKILLS.map((k) => Number(shields?.[k.id] || 0));
