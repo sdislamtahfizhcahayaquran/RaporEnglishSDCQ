@@ -60,3 +60,4 @@ body.show-print #print-area { display: block; padding: 0 20px 60px; }
   .sheet:last-child { page-break-after: auto; break-after: auto; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.r-na { margin: 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 10.5pt; }

@@ -20,7 +20,8 @@ const tutorLevel = (name) => app.tutors[name]?.level || TUTOR_LEVELS[name] || ''
 // Belum disentuh tutor: aman untuk disesuaikan levelnya otomatis.
 const untouched = (r) => !(r.strengths || []).length && !(r.next_steps || []).length
   && !SKILLS.some((k) => r.shields?.[k.id]) && !r.comment;
-const isComplete = (r) => !!(r.gender && SKILLS.every((k) => r.shields?.[k.id]) && r.readiness && r.comment);
+const skillsDone = (r) => notAssessed(r) || SKILLS.every((k) => r.shields?.[k.id]);
+const isComplete = (r) => !!(r.gender && skillsDone(r) && r.readiness && r.comment);
 
 /* ---------- Toast ---------- */
 let toastTimer;
@@ -239,7 +240,6 @@ function renderList() {
       <i class="dot ${isComplete(r) ? 'done' : (r.shields && SKILLS.some((k) => r.shields[k.id])) ? 'partial' : ''}"></i>
       <span class="nm">${esc(r.student_name)}</span>
       <span class="meta">${esc(r.tutor_name)} · ${LEVELS[r.level]?.name || ''}${GROUP[r.gender] ? ` · ${GROUP[r.gender]}` : ''}</span>
-      <span class="gr">${esc(r.grade || '')}</span>
     </li>`).join('') : `<li class="empty">${app.rows.length ? 'No match' : 'No students yet'}</li>`;
   $$('#student-list li[data-id]').forEach((li) => li.addEventListener('click', () => {
     app.currentId = li.dataset.id; renderList(); renderEditor();
@@ -255,11 +255,22 @@ function seg(name, options, value, disabled) {
     `<button type="button" data-v="${esc(v)}" class="${String(value) === String(v) ? 'on' : ''}" ${disabled ? 'disabled' : ''}>${esc(l)}</button>`).join('')}</div>`;
 }
 
+// Kolom nilai ujian + tombol "Absent" (siswa tidak ikut ujian, bukan nilai 0).
+function testField(f, label, value, disabled) {
+  const absent = Number(value) === ABSENT;
+  const d = disabled ? 'disabled' : '';
+  return `<div class="field"><span class="field-label">${label}</span>
+    <div class="test-input">
+      <input class="score" type="number" inputmode="numeric" min="0" max="100" data-f="${f}" value="${absent ? '' : esc(value ?? '')}" placeholder="${absent ? 'Not taken' : '0–100'}" ${absent ? 'disabled' : d}>
+      <button type="button" class="ghost small toggle ${absent ? 'on' : ''}" data-absent="${f}" ${d}>Absent</button>
+    </div></div>`;
+}
+
 function stepsDone(r) {
   const needFinal = term()?.period === 'END';
   return [
     !!(r.readiness && r.checkpoint != null && (!needFinal || r.final_test != null)),
-    SKILLS.every((k) => r.shields?.[k.id]),
+    skillsDone(r),
     ATTRIBUTES.every((a) => r.attributes?.[a]),
     !!(r.comment && r.comment.trim()),
   ];
@@ -290,7 +301,7 @@ function renderEditor() {
   const dis = locked();
   const d = dis ? 'disabled' : '';
   const sh = r.shields || {};
-  const auto = autoGrade(sh);
+  const na = notAssessed(r);
   const done = stepsDone(r);
   const count = done.filter(Boolean).length;
   const isEnd = term()?.period === 'END';
@@ -304,7 +315,6 @@ function renderEditor() {
       </div>
       <div class="ed-actions">
         <span id="save-state" class="save-state">${dis ? 'Locked' : ''}</span>
-        <div class="grade-badge" title="Grade sent to CQlass"><small>Grade</small><b>${esc(r.grade || '–')}</b></div>
       </div>
     </div>
 
@@ -320,29 +330,25 @@ function renderEditor() {
         ${seg('level', LEVEL_ORDER.map((k) => [k, LEVELS[k].name]), r.level, dis)}</details>` : `
       <div class="field"><span class="field-label">Level</span>
         ${seg('level', LEVEL_ORDER.map((k) => [k, LEVELS[k].name]), r.level, dis)}</div>`}
+      ${lowAttendance(r) ? `<p class="note-low">Low attendance: ${r.attendance} of ${r.meetings} meetings. If there is not enough to judge, mark the skills as "Not assessed" in step 2.</p>` : ''}
       <div class="field-row">
-        <div class="field"><span class="field-label">${isEnd ? 'Checkpoint score' : 'Mid-term test score'}</span>
-          <input class="score" type="number" inputmode="numeric" min="0" max="100" data-f="checkpoint" value="${r.checkpoint ?? ''}" placeholder="0–100" ${d}></div>
-        ${isEnd ? `<div class="field"><span class="field-label">Final test score</span>
-          <input class="score" type="number" inputmode="numeric" min="0" max="100" data-f="final_test" value="${r.final_test ?? ''}" placeholder="0–100" ${d}></div>` : ''}
+        ${testField('checkpoint', 'Mid-term test score', r.checkpoint, dis)}
+        ${isEnd ? testField('final_test', 'Final test score', r.final_test, dis) : ''}
       </div>
       <div class="field"><span class="field-label">Ready for Cambridge ${esc(L.exam)}?</span>
         ${seg('readiness', Object.entries(READINESS_SHORT), r.readiness, dis)}
-        <p class="hint small-gap">Filled from the ${isEnd ? 'final test' : 'test'} score: ${READY_MIN}+ ready (with ${READY_SHIELDS}+ shields in every skill), ${NEARLY_MIN}–${READY_MIN - 1} nearly ready, below ${NEARLY_MIN} not yet. Tap to change.</p></div>
+        <p class="hint small-gap">Filled from the ${isEnd ? 'final test (or the mid-term test if the final was missed)' : 'test'} score: ${READY_MIN}+ ready (with ${READY_SHIELDS}+ shields in every skill), ${NEARLY_MIN}–${READY_MIN - 1} nearly ready, below ${NEARLY_MIN} not yet. Absent from every test = not yet. Tap to change.</p></div>
     `)}
 
     ${step(2, 'English skills', done[1], `
-      <p class="hint">Tap the shields: 1 = beginning, 5 = outstanding.</p>
-      ${SKILLS.map((k) => `
+      ${na ? '' : `<p class="hint">Tap the shields: 1 = beginning, 5 = outstanding.</p>`}
+      ${na ? `<p class="note-low">Not assessed. The report will say attendance was too low to assess the skills.</p>` : SKILLS.map((k) => `
         <div class="skill">
           <div><b>${k.label}</b></div>
           <div class="shield-pick" data-skill="${k.id}">${[1, 2, 3, 4, 5].map((i) => `<button type="button" data-v="${i}" ${d} aria-label="${i}">${shieldSvg(i <= (sh[k.id] || 0))}</button>`).join('')}</div>
           <span class="skill-label">${sh[k.id] ? SHIELD_LABELS[sh[k.id]] : ''}</span>
         </div>`).join('')}
-      <details class="adjust" ${r.grade_override ? 'open' : ''}>
-        <summary>Grade ${auto ? `<b>${auto}</b> is set automatically` : 'is set automatically'} · change</summary>
-        ${seg('grade_override', [['', 'Auto'], ['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']], r.grade_override || '', dis)}
-      </details>
+      <button type="button" class="ghost small toggle ${na ? 'on' : ''}" id="btn-na" ${d}>${na ? 'Assess skills again' : 'Not assessed (attendance too low)'}</button>
     `)}
 
     ${step(3, 'Attitude in class', done[2], `
@@ -375,11 +381,13 @@ function renderEditor() {
     </div>`;
 
   const id = r.student_id;
-  const updateGrade = () => {
-    const ga = autoGrade(r.shields);
-    return { grade_auto: ga, grade: r.grade_override || ga };
-  };
   const rerender = () => { renderEditor(); renderList(); };
+  // Kesiapan ikut berubah selama tutor belum mengubahnya sendiri.
+  const withReadiness = (fields) => {
+    const period = term()?.period;
+    if (r.readiness && r.readiness !== autoReadiness(r, period)) return fields;
+    return { ...fields, readiness: autoReadiness({ ...r, ...fields }, period) };
+  };
 
   $$('[data-f]', el).forEach((inp) => inp.addEventListener('input', () => {
     const f = inp.dataset.f;
@@ -403,9 +411,6 @@ function renderEditor() {
     if (f.startsWith('attr:')) {
       const a = f.slice(5);
       patch(id, { attributes: { ...r.attributes, [a]: r.attributes?.[a] === v ? '' : v } });
-    } else if (f === 'grade_override') {
-      r.grade_override = v;
-      patch(id, { grade_override: v, ...updateGrade() });
     } else if (f === 'level') {
       if (r.level !== v) patch(id, { level: v, strengths: [], next_steps: [] });
     } else {
@@ -419,13 +424,18 @@ function renderEditor() {
   }));
   $$('.shield-pick', el).forEach((p) => $$('button', p).forEach((b) => b.addEventListener('click', () => {
     const k = p.dataset.skill; const v = Number(b.dataset.v);
-    const period = term()?.period;
-    const before = autoReadiness(r, period);
-    r.shields = { ...r.shields, [k]: r.shields?.[k] === v ? 0 : v };
-    const ready = (!r.readiness || r.readiness === before) ? { readiness: autoReadiness(r, period) } : {};
-    patch(id, { shields: r.shields, ...updateGrade(), ...ready });
+    patch(id, withReadiness({ shields: { ...r.shields, [k]: r.shields?.[k] === v ? 0 : v } }));
     rerender();
   })));
+  $('#btn-na', el)?.addEventListener('click', () => {
+    patch(id, { shields: { ...r.shields, na: !na } });
+    rerender();
+  });
+  $$('[data-absent]', el).forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.absent;
+    patch(id, withReadiness({ [f]: Number(r[f]) === ABSENT ? null : ABSENT }));
+    rerender();
+  }));
   $$('.chips', el).forEach((c) => $$('button', c).forEach((b) => b.addEventListener('click', () => {
     const f = c.dataset.arr; const v = Number(b.dataset.v);
     const before = composeComment(r);
@@ -559,7 +569,7 @@ function renderAdmin() {
     const rows = app.rows.filter((r) => r.tutor_name === n);
     return { n, total: rows.length, done: rows.filter(isComplete).length };
   });
-  const grades = ['A', 'B', 'C', 'D'].map((g) => [g, app.rows.filter((r) => r.grade === g).length]);
+  const readyCount = Object.entries(READINESS_SHORT).map(([k, l]) => [l, app.rows.filter((r) => r.readiness === k).length]);
   el.innerHTML = `
     <div class="admin-grid">
       <div class="glass card">
@@ -597,8 +607,8 @@ function renderAdmin() {
       <div class="glass card">
         <h4>Progress</h4>
         <table class="mini">${byTutor.map((x) => `<tr><td>${esc(x.n)}</td><td>${x.done}/${x.total}</td><td><div class="bar"><i style="width:${x.total ? (x.done / x.total) * 100 : 0}%"></i></div></td></tr>`).join('')}</table>
-        <div class="grade-dist">${grades.map(([g, c]) => `<div><b>${c}</b><span>${g}</span></div>`).join('')}</div>
-        <button id="btn-csv" class="ghost">Download grades (CSV)</button>
+        <div class="grade-dist three">${readyCount.map(([g, c]) => `<div><b>${c}</b><span>${g}</span></div>`).join('')}</div>
+        <button id="btn-csv" class="ghost">Download results (CSV)</button>
       </div>
 
       <div class="glass card">
@@ -649,13 +659,15 @@ function renderAdmin() {
   }, 'Principal saved'));
 
   $('#btn-csv').addEventListener('click', () => {
-    const head = ['student_id', 'student_name', 'tutor', 'level', 'group', 'grade'];
-    const lines = app.rows.map((r) => [r.student_id, r.student_name, r.tutor_name, LEVELS[r.level]?.name, GROUP[r.gender] || '', r.grade]
+    const score = (v) => (Number(v) === ABSENT ? 'Absent' : hasScore(v) ? v : '');
+    const head = ['student_id', 'student_name', 'class', 'tutor', 'level', 'attendance', 'meetings', 'mid_term_test', 'final_test', 'readiness'];
+    const lines = app.rows.map((r) => [r.student_id, r.student_name, classLabel(r), r.tutor_name, LEVELS[r.level]?.name,
+      r.attendance, r.meetings, score(r.checkpoint), score(r.final_test), READINESS_SHORT[r.readiness] || '']
       .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
     const blob = new Blob([[head.join(','), ...lines].join('\n')], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `english-club-grades-${(t?.id || 'term').replace(/\//g, '-')}.csv`;
+    a.download = `english-club-results-${(t?.id || 'term').replace(/\//g, '-')}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });

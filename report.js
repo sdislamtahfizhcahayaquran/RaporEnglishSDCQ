@@ -35,25 +35,28 @@ function candoFor(level, skill, v) {
   return v >= 4 ? c[0] : v === 3 ? c[1] : c[2];
 }
 
-// Kesiapan ujian dari nilai tes: akhir semester pakai final test (kalau belum ada, checkpoint).
+// Nilai ujian: angka 0–100, kosong (belum diisi), atau ABSENT (siswa tidak ikut ujian).
+// Kolom checkpoint di database = nilai Mid-term test.
+const ABSENT = -1;
+const hasScore = (v) => v != null && v !== '' && Number(v) >= 0;
+const testText = (v) => (Number(v) === ABSENT ? 'Not taken' : hasScore(v) ? esc(v) : '—');
+// "Not assessed": kehadiran terlalu sedikit untuk menilai skill (disimpan di shields.na).
+const notAssessed = (r) => !!r.shields?.na;
+const lowAttendance = (r) => r.attendance != null && r.meetings > 0 && r.attendance < r.meetings / 2;
+
+// Kesiapan ujian dari nilai tes: akhir semester pakai final test (kalau tidak ada, mid-term).
 // Ready juga butuh ketiga skill minimal 4 shield; kalau belum, turun jadi nearly.
+// Tidak ikut semua ujian yang ada = not yet.
 const READY_MIN = 85;
 const NEARLY_MIN = 65;
 const READY_SHIELDS = 4;
 function autoReadiness(r, period) {
-  const score = period === 'END' ? (r.final_test ?? r.checkpoint) : r.checkpoint;
-  if (score == null || score === '') return '';
+  const tests = period === 'END' ? [r.final_test, r.checkpoint] : [r.checkpoint];
+  const score = tests.find(hasScore);
+  if (score == null) return tests.every((v) => Number(v) === ABSENT) ? 'notyet' : '';
   if (score < NEARLY_MIN) return 'notyet';
   if (score < READY_MIN) return 'nearly';
   return SKILLS.every((k) => Number(r.shields?.[k.id] || 0) >= READY_SHIELDS) ? 'ready' : 'nearly';
-}
-
-// Predikat A–D untuk CQlass: rata-rata tiga shield.
-function autoGrade(shields) {
-  const v = SKILLS.map((k) => Number(shields?.[k.id] || 0));
-  if (v.some((x) => !x)) return '';
-  const avg = v.reduce((a, b) => a + b, 0) / v.length;
-  return avg >= 4 ? 'A' : avg >= 3 ? 'B' : avg >= 2 ? 'C' : 'D';
 }
 
 function shieldSvg(on) {
@@ -69,7 +72,6 @@ function reportHtml(r, ctx) {
   const L = LEVELS[r.level] || LEVELS.starter;
   const isMid = term.period === 'MID';
   const nextLevel = L.next ? LEVELS[L.next].name : 'A2 Key (KET) preparation';
-  const dash = (v) => (v !== '' && v != null ? esc(v) : '—');
   const nextText = !r.readiness ? '—'
     : r.readiness === 'ready' ? `Next level: ${esc(nextLevel)}` : `Stay in ${esc(L.name)} to consolidate`;
   const tutor = tutors[r.tutor_name] || {};
@@ -77,8 +79,9 @@ function reportHtml(r, ctx) {
   const shields = r.shields || {};
   const attrs = r.attributes || {};
   const test = isMid
-    ? `<div><small>Mid-term test</small><strong>${dash(r.checkpoint)}</strong><em>Meetings 1–8</em></div>`
-    : `<div><small>Final test</small><strong>${dash(r.final_test)}</strong><em>Mid-semester checkpoint: ${dash(r.checkpoint)}</em></div>`;
+    ? `<div><small>Mid-term test</small><strong>${testText(r.checkpoint)}</strong><em>Score out of 100</em></div>`
+    : `<div><small>Final test</small><strong>${testText(r.final_test)}</strong><em>Mid-term test: ${testText(r.checkpoint)}</em></div>`;
+  const na = notAssessed(r);
 
   return `<article class="sheet${term.locked ? '' : ' draft'}" data-id="${esc(r.student_id)}">
     <header class="r-head">
@@ -92,7 +95,7 @@ function reportHtml(r, ctx) {
 
     <table class="r-info">
       <tr><th>Name</th><td><strong>${esc(r.student_name)}</strong></td><th>Class</th><td>${esc(classLabel(r)) || '—'}</td></tr>
-      <tr><th>English tutor</th><td>${esc(r.tutor_name) || '—'}</td><th>Attendance</th><td>${r.attendance != null ? `${esc(r.attendance)} of ${esc(r.meetings || (isMid ? 8 : 16))} meetings` : '—'}</td></tr>
+      <tr><th>English tutor</th><td>${esc(r.tutor_name) || '—'}</td><th>Attendance</th><td>${r.attendance != null && r.meetings ? `${esc(r.attendance)} of ${esc(r.meetings)} meetings` : '—'}</td></tr>
     </table>
 
     <h3><span>1</span>${isMid ? 'Mid-term result' : 'Semester result'}</h3>
@@ -103,7 +106,7 @@ function reportHtml(r, ctx) {
     </div>
 
     <h3><span>2</span>English skills</h3>
-    <table class="r-skills">
+    ${na ? `<p class="r-na">Not assessed — attendance was too low to assess listening, reading &amp; writing and speaking this ${isMid ? 'term' : 'semester'}.</p>` : `<table class="r-skills">
       ${SKILLS.map((k) => {
         const v = Number(shields[k.id] || 0);
         return `<tr>
@@ -111,8 +114,8 @@ function reportHtml(r, ctx) {
           <td class="sh"><div class="r-shields">${[1, 2, 3, 4, 5].map((i) => shieldSvg(i <= v)).join('')}</div><b>${v ? SHIELD_LABELS[v] : '—'}</b></td>
           <td>${esc(pron(candoFor(r.level, k.id, v), r.gender))}</td></tr>`;
       }).join('')}
-    </table>
-    <p class="r-legend">Shields are scored 1–5, as in Cambridge Young Learners results: 5 Outstanding · 4 Very good · 3 Good · 2 Developing · 1 Beginning</p>
+    </table>`}
+    ${na ? '' : `<p class="r-legend">Shields are scored 1–5, as in Cambridge Young Learners results: 5 Outstanding · 4 Very good · 3 Good · 2 Developing · 1 Beginning</p>`}
 
     <h3><span>3</span>Attitude in class</h3>
     <table class="r-attr"><tr>${ATTRIBUTES.map((a) => `<th>${a}</th>`).join('')}</tr><tr>${ATTRIBUTES.map((a) => `<td>${esc(attrs[a] || '—')}</td>`).join('')}</tr></table>

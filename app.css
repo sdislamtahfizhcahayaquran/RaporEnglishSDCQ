@@ -94,7 +94,6 @@ main { max-width: 1320px; margin: 0 auto; padding: 22px 24px 60px; }
 .student-list li.active { background: var(--sky); border-left-color: var(--gold); }
 .student-list .nm { font-weight: 500; }
 .student-list .meta { grid-column: 2; font-size: 12px; color: var(--muted); }
-.student-list .gr { grid-row: 1 / span 2; grid-column: 3; align-self: center; font-family: var(--display); font-weight: 700; font-size: 17px; color: var(--navy); }
 .dot { grid-row: 1 / span 2; align-self: center; width: 9px; height: 9px; border-radius: 50%; background: var(--stroke-2); }
 .dot.partial { background: #e0b03a; }
 .dot.done { background: var(--green); }
@@ -110,10 +109,6 @@ main { max-width: 1320px; margin: 0 auto; padding: 22px 24px 60px; }
 .save-state { font-size: 12px; color: var(--muted); min-width: 60px; text-align: right; }
 .save-state[data-state=saved] { color: var(--green); }
 .save-state[data-state=error] { color: var(--danger); }
-.grade-badge { width: 64px; height: 64px; border-radius: 10px; display: grid; place-items: center; align-content: center;
-  background: var(--navy); border-bottom: 3px solid var(--gold); }
-.grade-badge small { font-size: 11px; color: #b9c6dc; }
-.grade-badge b { font-family: var(--display); font-size: 30px; line-height: 1; color: #fff; }
 
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .card { background: #fff; border: 1px solid var(--stroke); border-radius: var(--radius); padding: 16px 18px; }
@@ -239,3 +234,10 @@ input.score { max-width: 140px; font-size: 16px; font-weight: 600; }
 .ed-foot .primary { padding: 11px 22px; font-size: 15px; }
 @media (max-width: 560px) { .attr-row { grid-template-columns: 1fr; gap: 4px; } }
 .hint.small-gap { margin: 6px 0 0; font-size: 12px; }
+
+/* Absent / Not assessed */
+.test-input { display: flex; gap: 8px; align-items: center; }
+button.toggle.on { background: var(--gold-soft); border-color: var(--gold); color: var(--navy); font-weight: 600; }
+#btn-na { margin-top: 10px; }
+.note-low { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--gold-soft); border-left: 3px solid var(--gold); font-size: 13px; }
+.grade-dist.three { grid-template-columns: repeat(3, 1fr); }

@@ -75,6 +75,7 @@ const LEVELS = {
       'count objects at home in English (1–20)',
       'name colours and food in English during daily routines',
       'answer simple personal questions in full: "I am seven."',
+      'attend English Club regularly and sit both tests',
     ],
   },
   beginnerA: {
@@ -126,6 +127,7 @@ const LEVELS = {
       'write 2–3 sentences about his/her day',
       'practise present simple questions: "Do you like…?"',
       'answer questions in full sentences, not single words',
+      'attend English Club regularly and sit both tests',
     ],
   },
   elementaryB: {
@@ -177,6 +179,7 @@ const LEVELS = {
       'write a short paragraph about the weekend',
       'tell a story from 3–4 pictures at home',
       'give reasons with "because" when answering',
+      'attend English Club regularly and sit both tests',
     ],
   },
   preIntermediateC: {
@@ -228,6 +231,7 @@ const LEVELS = {
       'write a short diary using mixed tenses',
       'practise the present perfect (I have been…, I have never…)',
       'speak for one minute on a topic without stopping',
+      'attend English Club regularly and sit both tests',
     ],
   },
 };
