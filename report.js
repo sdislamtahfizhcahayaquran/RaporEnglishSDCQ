@@ -71,7 +71,7 @@ function reportHtml(r, ctx) {
   const { term, settings, tutors } = ctx;
   const L = LEVELS[r.level] || LEVELS.starter;
   const isMid = term.period === 'MID';
-  const nextLevel = L.next ? LEVELS[L.next].name : 'A2 Key (KET) preparation';
+  const nextLevel = L.next ? LEVELS[L.next].name : 'CEFR A2+ preparation';
   const nextText = !r.readiness ? '—'
     : r.readiness === 'ready' ? `Next level: ${esc(nextLevel)}` : `Stay in ${esc(L.name)} to consolidate`;
   const tutor = tutors[r.tutor_name] || {};
@@ -100,9 +100,9 @@ function reportHtml(r, ctx) {
 
     <h3><span>1</span>${isMid ? 'Mid-term result' : 'Semester result'}</h3>
     <div class="r-summary">
-      <div><small>Level</small><strong>${esc(L.name)}</strong><em>Target: Cambridge ${esc(L.exam)}</em></div>
+      <div><small>Level</small><strong>${esc(L.name)}</strong><em>Target: ${esc(L.exam)}</em></div>
       ${test}
-      <div><small>Cambridge exam readiness</small><strong>${r.readiness ? esc(READINESS_SHORT[r.readiness]) : '—'}</strong><em>${nextText}</em></div>
+      <div><small>Level readiness</small><strong>${r.readiness ? esc(READINESS_SHORT[r.readiness]) : '—'}</strong><em>${nextText}</em></div>
     </div>
 
     <h3><span>2</span>English skills</h3>
@@ -115,7 +115,7 @@ function reportHtml(r, ctx) {
           <td>${esc(pron(candoFor(r.level, k.id, v), r.gender))}</td></tr>`;
       }).join('')}
     </table>`}
-    ${na ? '' : `<p class="r-legend">Shields are scored 1–5, as in Cambridge Young Learners results: 5 Outstanding · 4 Very good · 3 Good · 2 Developing · 1 Beginning</p>`}
+    ${na ? '' : `<p class="r-legend">Shields are scored 1–5: 5 Outstanding · 4 Very good · 3 Good · 2 Developing · 1 Beginning</p>`}
 
     <h3><span>3</span>Attitude in class</h3>
     <table class="r-attr"><tr>${ATTRIBUTES.map((a) => `<th>${a}</th>`).join('')}</tr><tr>${ATTRIBUTES.map((a) => `<td>${esc(attrs[a] || '—')}</td>`).join('')}</tr></table>

@@ -7,7 +7,7 @@ const SKILLS = [
   { id: 'speaking', label: 'Speaking' },
 ];
 
-// Skala shield ala hasil ujian Cambridge YLE (1–5 per skill).
+// Skala shield 1–5 per skill.
 const SHIELD_LABELS = {
   5: 'Outstanding',
   4: 'Very good',
@@ -31,9 +31,9 @@ const LEVELS = {
   starter: {
     name: 'Starter',
     score: 'Placement score 0–15',
-    target: 'Foundation for Cambridge Starters',
+    target: 'Foundation for CEFR Pre-A1',
     cefr: 'Pre-A1',
-    exam: 'Pre A1 Starters',
+    exam: 'CEFR Pre-A1',
     next: 'beginnerA',
     topics: [
       'Alphabet A–Z', 'Numbers 1–20', 'Colours', 'The classroom and toys',
@@ -49,11 +49,11 @@ const LEVELS = {
     cando: {
       listening: [
         'Recognises letters, numbers 1–20 and colours when they are said.',
-        'Understands most words from the Starters topics with some support.',
+        'Understands most words from the Pre-A1 topics with some support.',
         'Is beginning to recognise familiar words when listening.',
       ],
       readwrite: [
-        'Spells and copies Starters words accurately.',
+        'Spells and copies Pre-A1 words accurately.',
         'Matches words to pictures and spells simple words.',
         'Is beginning to trace and copy letters and short words.',
       ],
@@ -81,16 +81,16 @@ const LEVELS = {
   beginnerA: {
     name: 'Beginner A',
     score: 'Placement score 16–28',
-    target: 'Cambridge Starters readiness',
+    target: 'CEFR Pre-A1 readiness',
     cefr: 'Pre-A1',
-    exam: 'Pre A1 Starters',
+    exam: 'CEFR Pre-A1',
     next: 'elementaryB',
     topics: [
       'Phonics A–Z and blending', '"This is a…"', '"I have / I like…"',
       'Describing family', 'Describing animals', 'Numbers and "How many…?"',
       'Writing words and short sentences', 'Classroom objects and instructions',
       'Present simple (positive, negative, questions)', 'Reading short sentences',
-      'Writing about myself', 'Greetings and introducing myself', 'Starters mock test',
+      'Writing about myself', 'Greetings and introducing myself', 'Pre-A1 mock test',
     ],
     speaking: [
       'Part 1: answers and places objects following instructions',
@@ -133,16 +133,16 @@ const LEVELS = {
   elementaryB: {
     name: 'Elementary B',
     score: 'Placement score 29–42',
-    target: 'Cambridge Movers readiness',
+    target: 'CEFR A1 readiness',
     cefr: 'A1',
-    exam: 'A1 Movers',
+    exam: 'CEFR A1',
     next: 'preIntermediateC',
     topics: [
       'Present simple and present continuous', 'Numbers 21–100',
       'There is / There are and prepositions of place', 'Adjectives and comparatives',
       'Past simple (regular and irregular verbs)', 'Reading short stories and odd one out',
       'Guided paragraph writing', 'Hobbies and daily activities',
-      'Talking about daily routines', 'Movers mock test',
+      'Talking about daily routines', 'A1 mock test',
     ],
     speaking: [
       'Part 1: describes differences between two pictures',
@@ -185,16 +185,16 @@ const LEVELS = {
   preIntermediateC: {
     name: 'Pre-Intermediate C',
     score: 'Placement score 43–54',
-    target: 'Cambridge Flyers readiness',
+    target: 'CEFR A2 readiness',
     cefr: 'A2',
-    exam: 'A2 Flyers',
+    exam: 'CEFR A2',
     next: null,
     topics: [
       'Review of tenses', 'Comparatives and superlatives', 'Reading longer texts',
       'Past continuous', 'Future (will / going to) and present perfect',
       'Descriptive paragraph writing', 'Presentation skills',
-      'Flyers reading practice (Part 1–2)', 'Intensive listening and vocabulary',
-      'Mixed tenses', 'Group project and presentation', 'Flyers mock test',
+      'A2 reading practice', 'Intensive listening and vocabulary',
+      'Mixed tenses', 'Group project and presentation', 'A2 mock test',
     ],
     speaking: [
       'Part 1: describes differences between two pictures',

@@ -1,6 +1,6 @@
 # RaporEnglishSDCQ
 
-Aplikasi rapor ekskul English Club SD Islam Tahfizh Cahaya Qur'an (jalur Cambridge Young Learners).
+Aplikasi rapor ekskul English Club SD Islam Tahfizh Cahaya Qur'an (level mengacu pada CEFR).
 
 - **Peserta dan kehadiran** dibaca dari EkskulSDCQ (English Club), hanya baca.
 - **Nilai, tanda tangan, dan status kunci** tersimpan di Supabase project sendiri (`hxzhxqkngrlrnziodpcd`).

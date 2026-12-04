@@ -325,7 +325,7 @@ function renderEditor() {
 
     ${step(1, 'Level and tests', done[0], `
       ${tutorLevel(r.tutor_name) ? `
-      <p class="level-line">Level <b>${esc(L.name)}</b> · Cambridge ${esc(L.exam)}${r.level !== tutorLevel(r.tutor_name) ? ' <span class="muted">(different from the group)</span>' : ''}</p>
+      <p class="level-line">Level <b>${esc(L.name)}</b> · ${esc(L.exam)}${r.level !== tutorLevel(r.tutor_name) ? ' <span class="muted">(different from the group)</span>' : ''}</p>
       <details class="adjust"><summary>Change level for this student only</summary>
         ${seg('level', LEVEL_ORDER.map((k) => [k, LEVELS[k].name]), r.level, dis)}</details>` : `
       <div class="field"><span class="field-label">Level</span>
@@ -335,7 +335,7 @@ function renderEditor() {
         ${testField('checkpoint', 'Mid-term test score', r.checkpoint, dis)}
         ${isEnd ? testField('final_test', 'Final test score', r.final_test, dis) : ''}
       </div>
-      <div class="field"><span class="field-label">Ready for Cambridge ${esc(L.exam)}?</span>
+      <div class="field"><span class="field-label">Ready for ${esc(L.exam)}?</span>
         ${seg('readiness', Object.entries(READINESS_SHORT), r.readiness, dis)}
         <p class="hint small-gap">Filled from the ${isEnd ? 'final test (or the mid-term test if the final was missed)' : 'test'} score: ${READY_MIN}+ ready (with ${READY_SHIELDS}+ shields in every skill), ${NEARLY_MIN}–${READY_MIN - 1} nearly ready, below ${NEARLY_MIN} not yet. Absent from every test = not yet. Tap to change.</p></div>
     `)}
@@ -499,7 +499,7 @@ function renderTutors() {
       <label>Group level</label>
       <select data-level ${locked() ? 'disabled' : ''}>
         <option value="">Choose level</option>
-        ${LEVEL_ORDER.map((k) => `<option value="${k}" ${tutorLevel(n) === k ? 'selected' : ''}>${LEVELS[k].name} · Cambridge ${LEVELS[k].exam}</option>`).join('')}
+        ${LEVEL_ORDER.map((k) => `<option value="${k}" ${tutorLevel(n) === k ? 'selected' : ''}>${LEVELS[k].name} · ${LEVELS[k].exam}</option>`).join('')}
       </select>
       <label>Signature</label>
       ${seg('sign_mode', [['wet', 'Wet ink'], ['digital', 'Digital']], t.sign_mode, false)}
