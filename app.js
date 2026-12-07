@@ -297,10 +297,13 @@ function renderEditor() {
     el.innerHTML = `<div class="placeholder"><img src="logo-cq.png" alt=""><p>Choose a student from the list</p></div>`;
     return;
   }
+  // Komentar format lama yang belum diedit tutor diganti versi baru yang bervariasi.
+  if (isLegacy(r) && !locked()) patch(r.student_id, { comment: composeComment(r) });
   const L = LEVELS[r.level] || LEVELS.starter;
   const dis = locked();
   const d = dis ? 'disabled' : '';
   const sh = r.shields || {};
+  const idCol = app.rows.some((x) => 'comment_id' in x);
   const na = notAssessed(r);
   const done = stepsDone(r);
   const count = done.filter(Boolean).length;
@@ -364,8 +367,13 @@ function renderEditor() {
       <div class="chips" data-arr="strengths">${L.strengths.map((t, i) => `<button type="button" data-v="${i}" class="${(r.strengths || []).includes(i) ? 'on' : ''}" ${d}>${esc(pron(t, r.gender))}</button>`).join('')}</div>
       <span class="field-label">Next steps</span>
       <div class="chips" data-arr="next_steps">${L.nextSteps.map((t, i) => `<button type="button" data-v="${i}" class="${(r.next_steps || []).includes(i) ? 'on' : ''}" ${d}>${esc(pron(t, r.gender))}</button>`).join('')}</div>
-      <span class="field-label">Comment</span>
+      <span class="field-label">Comment (English)</span>
       <textarea data-f="comment" rows="4" ${d}>${esc(r.comment)}</textarea>
+      <span class="field-label">Bahasa Indonesia</span>
+      <textarea data-f="comment_id" rows="4" ${idCol && !dis ? '' : 'disabled'} placeholder="${commentIsAuto(r) ? 'Translated automatically' : 'Write the Indonesian version of the comment above'}">${esc(commentId(r))}</textarea>
+      <p class="hint small-gap">${idCol
+        ? 'Translated automatically from the choices above. If you rewrite the English comment yourself, update this too. Clear it to go back to the automatic translation.'
+        : 'Translated automatically from the choices above. Editing will be possible once the database update has been run.'}</p>
     `)}
 
     <details class="adjust profile">
@@ -388,6 +396,8 @@ function renderEditor() {
     if (r.readiness && r.readiness !== autoReadiness(r, period)) return fields;
     return { ...fields, readiness: autoReadiness({ ...r, ...fields }, period) };
   };
+  // Komentar ikut tersusun ulang selama tutor belum menulisnya sendiri.
+  const withComment = (fields) => (commentIsAuto(r) ? { ...fields, comment: composeComment({ ...r, ...fields }) } : fields);
 
   $$('[data-f]', el).forEach((inp) => inp.addEventListener('input', () => {
     const f = inp.dataset.f;
@@ -410,16 +420,16 @@ function renderEditor() {
     const v = b.dataset.v;
     if (f.startsWith('attr:')) {
       const a = f.slice(5);
-      patch(id, { attributes: { ...r.attributes, [a]: r.attributes?.[a] === v ? '' : v } });
+      patch(id, withComment({ attributes: { ...r.attributes, [a]: r.attributes?.[a] === v ? '' : v } }));
     } else if (f === 'level') {
-      if (r.level !== v) patch(id, { level: v, strengths: [], next_steps: [] });
+      if (r.level !== v) patch(id, withComment({ level: v, strengths: [], next_steps: [] }));
     } else {
       patch(id, { [f]: r[f] === v ? '' : v });
     }
     rerender();
   })));
   $$('[data-all]', el).forEach((b) => b.addEventListener('click', () => {
-    patch(id, { attributes: Object.fromEntries(ATTRIBUTES.map((a) => [a, b.dataset.all])) });
+    patch(id, withComment({ attributes: Object.fromEntries(ATTRIBUTES.map((a) => [a, b.dataset.all])) }));
     rerender();
   }));
   $$('.shield-pick', el).forEach((p) => $$('button', p).forEach((b) => b.addEventListener('click', () => {
@@ -438,12 +448,8 @@ function renderEditor() {
   }));
   $$('.chips', el).forEach((c) => $$('button', c).forEach((b) => b.addEventListener('click', () => {
     const f = c.dataset.arr; const v = Number(b.dataset.v);
-    const before = composeComment(r);
-    const untouched = !r.comment || r.comment.trim() === before;
     const arr = r[f] || [];
-    const fields = { [f]: arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v].sort((a, b2) => a - b2) };
-    if (untouched) fields.comment = composeComment({ ...r, ...fields });
-    patch(id, fields);
+    patch(id, withComment({ [f]: arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v].sort((a, b2) => a - b2) }));
     rerender();
   })));
   $('#btn-next', el).addEventListener('click', () => {
@@ -467,7 +473,25 @@ function renderPrint() {
   $('#p-count').textContent = `${list.length} report${list.length === 1 ? '' : 's'}`;
   $('#print-area').innerHTML = term() && list.length ? list.map((r) => reportHtml(r, ctx())).join('')
     : '<p class="empty no-print">No reports to show</p>';
+  fitSheets();
 }
+
+// Rapor harus muat satu halaman A4. Rapor yang kepanjangan (biasanya karena komentar
+// panjang) dirapatkan bertahap: fit1 → fit4.
+function fitSheets() {
+  const area = $('#print-area');
+  const shown = document.body.classList.contains('show-print');
+  if (!shown) document.body.classList.add('show-print');
+  area.classList.add('measuring');
+  const limit = (297 * 96) / 25.4 + 1;
+  $$('.sheet', area).forEach((s) => {
+    s.classList.remove('fit1', 'fit2', 'fit3', 'fit4');
+    for (let i = 1; i <= 4 && s.offsetHeight > limit; i++) s.classList.add(`fit${i}`);
+  });
+  area.classList.remove('measuring');
+  if (!shown) document.body.classList.remove('show-print');
+}
+window.addEventListener('beforeprint', fitSheets);
 ['#p-tutor', '#p-level', '#p-group'].forEach((s) => $(s).addEventListener('input', renderPrint));
 $('#btn-print').addEventListener('click', () => { renderPrint(); window.print(); });
 

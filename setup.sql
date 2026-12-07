@@ -84,6 +84,8 @@ create trigger reports_touch before update on public.reports
   for each row execute function public.touch_updated_at();
 -- Level kelompok per tutor (satu tutor = satu level).
 alter table public.tutors add column if not exists level text not null default '';
+-- Komentar versi Bahasa Indonesia (kosong = terjemahan otomatis).
+alter table public.reports add column if not exists comment_id text not null default '';
 
 drop trigger if exists tutors_touch on public.tutors;
 create trigger tutors_touch before update on public.tutors

@@ -248,3 +248,77 @@ const TUTOR_LEVELS = {
   'Ms. Karina Vega Irawan': 'elementaryB',
   'Mr. Dimas Hudda': 'preIntermediateC',
 };
+
+// Terjemahan Bahasa Indonesia untuk pilihan komentar (urutannya sama dengan LEVELS).
+const ATTEND_ID = 'rutin hadir di English Club dan mengikuti kedua ujian';
+const LEVELS_ID = {
+  starter: {
+    strengths: [
+      'sudah menguasai alfabet dan angka 1–20 dengan baik',
+      'sudah mengenal warna, benda-benda di kelas, dan mainan',
+      'menggunakan salam dengan sopan di kelas',
+      'cepat mengikuti instruksi di kelas',
+      'mengikuti setiap kegiatan dengan antusias',
+    ],
+    nextSteps: [
+      'berlatih mengeja alfabet dengan suara lantang di rumah',
+      'berhitung benda-benda di rumah dalam bahasa Inggris (1–20)',
+      'menyebutkan warna dan makanan dalam bahasa Inggris dalam kegiatan sehari-hari',
+      'menjawab pertanyaan pribadi sederhana dengan kalimat lengkap: "I am seven."',
+      ATTEND_ID,
+    ],
+  },
+  beginnerA: {
+    strengths: [
+      'membaca kata-kata pendek dengan phonics',
+      'membuat kalimat dengan "This is a…", "I have…", dan "I like…"',
+      'mendeskripsikan keluarga dan hewan dengan jelas',
+      'menjawab pertanyaan "How many…?" dengan benar',
+      'memperkenalkan diri dengan percaya diri',
+    ],
+    nextSteps: [
+      'membaca buku cerita bergambar berbahasa Inggris yang pendek di rumah',
+      'menulis 2–3 kalimat tentang kegiatannya hari itu',
+      'berlatih membuat pertanyaan present simple: "Do you like…?"',
+      'menjawab pertanyaan dengan kalimat lengkap, bukan satu kata',
+      ATTEND_ID,
+    ],
+  },
+  elementaryB: {
+    strengths: [
+      'menggunakan present continuous untuk mendeskripsikan gambar',
+      'menceritakan suatu kejadian dengan past simple',
+      'menggunakan bentuk perbandingan dengan benar (bigger, taller)',
+      'menjelaskan letak benda dengan kata depan (preposition)',
+      'membaca cerita pendek dengan pemahaman yang baik',
+    ],
+    nextSteps: [
+      'berlatih kata kerja past simple tidak beraturan (went, ate, saw)',
+      'menulis paragraf pendek tentang kegiatan akhir pekan',
+      'bercerita dari 3–4 gambar di rumah',
+      'memberi alasan dengan "because" ketika menjawab',
+      ATTEND_ID,
+    ],
+  },
+  preIntermediateC: {
+    strengths: [
+      'menggunakan comparative dan superlative dengan tepat',
+      'menulis paragraf deskriptif dengan detail yang baik',
+      'bercerita menggunakan past simple dan past continuous',
+      'membicarakan rencana dengan will dan going to',
+      'presentasi di depan kelas dengan percaya diri',
+    ],
+    nextSteps: [
+      'membaca satu cerita berbahasa Inggris setiap minggu lalu menceritakannya kembali',
+      'menulis buku harian singkat dengan berbagai tenses',
+      'berlatih present perfect (I have been…, I have never…)',
+      'berbicara selama satu menit tentang satu topik tanpa berhenti',
+      ATTEND_ID,
+    ],
+  },
+};
+
+const ATTRIBUTES_ID = {
+  Confident: 'percaya diri', Responsible: 'bertanggung jawab', Reflective: 'reflektif',
+  Innovative: 'kreatif', Engaged: 'aktif',
+};

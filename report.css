@@ -43,13 +43,39 @@ body.show-print #print-area { display: block; padding: 0 20px 60px; }
 .r-legend { color: var(--muted); font-size: 9pt; margin: 6px 0 0; }
 .r-attr th { color: var(--muted); font-weight: 400; font-size: 10pt; padding: 4px; border-bottom: 1px solid var(--line); }
 .r-attr td { text-align: center; padding: 6px 4px; font-weight: 600; }
-.r-comment { border-left: 4px solid var(--lime); background: #fafcfa; padding: 10px 14px; min-height: 60px; }
+.r-comment { border-left: 4px solid var(--lime); background: #fafcfa; padding: 10px 14px; min-height: 60px; text-align: justify; }
+.r-comment p { margin: 0; }
+.r-comment .r-comment-id { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--muted); font-style: italic; font-size: 10pt; }
+.r-comment .r-comment-id small { display: block; font-style: normal; font-size: 8.5pt; letter-spacing: .3px; margin-bottom: 2px; }
 .r-place { text-align: right; margin-top: 18px; font-size: 10pt; }
 .r-sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: auto; padding-top: 10px; text-align: center; font-size: 10pt; }
 .r-sign span { display: block; color: var(--muted); }
 .r-sign b { position: relative; display: block; height: 70px; margin-top: 4px; }
 .r-sign b img { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); max-height: 74px; max-width: 100%; object-fit: contain; }
 .r-sign em { position: relative; display: block; font-style: normal; border-top: 1px solid var(--ink); padding-top: 3px; font-weight: 600; }
+
+/* Ukur rapor dengan ukuran cetak (A4) untuk fitSheets(). */
+#print-area.measuring .sheet { width: 210mm !important; min-height: 0 !important; padding: 13mm 16mm 11mm !important; }
+/* Rapor panjang dirapatkan bertahap supaya tetap satu halaman. */
+.sheet.fit1 h3 { margin: 12px 0 6px; }
+.sheet.fit1 .r-skills td { padding: 6px 8px; }
+.sheet.fit1 .r-comment { font-size: 10pt; line-height: 1.4; }
+.sheet.fit1 .r-comment .r-comment-id { font-size: 9pt; }
+.sheet.fit2 .r-info { margin-top: 10px; }
+.sheet.fit2 .r-summary > div { padding: 7px 10px; }
+.sheet.fit2 .r-comment { font-size: 9.5pt; line-height: 1.35; padding: 8px 12px; }
+.sheet.fit2 .r-comment .r-comment-id { font-size: 8.5pt; margin-top: 6px; padding-top: 6px; }
+.sheet.fit2 .r-place { margin-top: 10px; }
+.sheet.fit2 .r-sign b { height: 58px; }
+.sheet.fit2 .r-sign b img { max-height: 62px; }
+.sheet.fit3 h3 { margin: 9px 0 5px; font-size: 11.5pt; }
+.sheet.fit3 .r-head img { width: 54px; height: 54px; }
+.sheet.fit3 .r-skills td { padding: 4px 8px; }
+.sheet.fit3 .r-comment { font-size: 9pt; line-height: 1.3; }
+.sheet.fit3 .r-comment .r-comment-id { font-size: 8pt; }
+.sheet.fit4 .r-comment { font-size: 8.5pt; line-height: 1.25; }
+.sheet.fit4 .r-comment .r-comment-id { font-size: 7.5pt; }
+.sheet.fit4 .r-legend { display: none; }
 
 @page { size: A4; margin: 0; }
 @media print {

@@ -7,20 +7,114 @@ const classLabel = (r) => [r.class_name, GROUP[r.gender]].filter(Boolean).join('
 const PERIOD_LABEL = { MID: 'Mid-term', END: 'End of semester' };
 
 function pron(text, g) {
-  if (g === 'L') return text.replace(/himself\/herself/g, 'himself').replace(/his\/her/g, 'his').replace(/He\/She/g, 'He');
-  if (g === 'P') return text.replace(/himself\/herself/g, 'herself').replace(/his\/her/g, 'her').replace(/He\/She/g, 'She');
-  return text.replace(/himself\/herself/g, 'themselves').replace(/his\/her/g, 'their').replace(/He\/She/g, 'They');
+  const m = g === 'L' ? ['himself', 'his', 'He', 'he', 'him'] : g === 'P' ? ['herself', 'her', 'She', 'she', 'her'] : ['themselves', 'their', 'They', 'they', 'them'];
+  return text.replace(/himself\/herself/g, m[0]).replace(/his\/her/g, m[1]).replace(/He\/She/g, m[2])
+    .replace(/he\/she/g, m[3]).replace(/him\/her/g, m[4]);
 }
 
-function joinList(items) {
+// Kalau salah satu bagian sudah memakai "and"/"dan", penghubung terakhir diganti
+// supaya tidak berulang ("…, and …" / "…, serta …").
+function joinList(items, and = 'and') {
   if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+  const busy = items.some((x) => x.includes(` ${and} `));
+  const last = busy ? (and === 'dan' ? ', serta' : ', and') : ` ${and}`;
+  return `${items.slice(0, -1).join(', ')}${last} ${items[items.length - 1]}`;
+}
+const endSentence = (t) => (/[.!?]"?$/.test(t) ? t : `${t}.`);
+
+// Pilih variasi kalimat secara tetap per siswa, supaya komentar tiap anak berbeda
+// tapi tidak berubah-ubah setiap kali dibuka.
+function pick(r, salt, list) {
+  let h = 7;
+  for (const c of `${r.student_id}|${salt}`) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return list[h % list.length];
 }
 
+function attitudeGroups(r) {
+  const a = r.attributes || {};
+  const by = (...v) => ATTRIBUTES.filter((x) => v.includes(a[x]));
+  return { always: by('Always'), usually: by('Usually'), grow: by('Sometimes', 'Not yet') };
+}
+
+// Komentar bahasa Inggris, disusun dari pilihan tutor.
 function composeComment(r) {
+  const L = LEVELS[r.level] || LEVELS.starter;
+  const name = firstName(r.student_name);
+  const He = r.gender ? pron('He/She', r.gender) : name;
+  const he = r.gender ? pron('he/she', r.gender) : name;
+  const his = pron('his/her', r.gender);
+  const str = (r.strengths || []).map((i) => L.strengths[i] && pron(L.strengths[i], r.gender)).filter(Boolean);
+  const nxt = (r.next_steps || []).map((i) => L.nextSteps[i] && pron(L.nextSteps[i], r.gender)).filter(Boolean);
+  const out = [];
+  out.push(str.length ? pick(r, 'open', [
+    `${name} ${joinList(str)}.`,
+    `This semester, ${name} ${joinList(str)}.`,
+    `${name} has made good progress in ${L.name}: ${he} ${joinList(str)}.`,
+  ]) : pick(r, 'open', [
+    `${name} has made steady progress in ${L.name} this semester.`,
+    `${name} is settling well into ${L.name} and is building ${his} English step by step.`,
+    `${name} has worked through the ${L.name} topics this semester with growing confidence.`,
+  ]));
+  const g = attitudeGroups(r);
+  const lc = (xs) => joinList(xs.map((x) => x.toLowerCase()));
+  if (g.always.length) out.push(`${He} is always ${lc(g.always)} in class${g.usually.length ? `, and usually ${lc(g.usually)}` : ''}.`);
+  else if (g.usually.length) out.push(`${He} is usually ${lc(g.usually)} in class.`);
+  else if (!g.grow.length) out.push(pick(r, 'att', [
+    `${He} shows good effort and a positive attitude in class.`,
+    `${He} works hard and keeps a positive attitude in lessons.`,
+    `${He} takes part in lessons with a good attitude and tries ${his} best.`,
+  ]));
+  if (g.grow.length) out.push(`${He} is learning to be more ${lc(g.grow)}.`);
+  if (nxt.length) out.push(endSentence(pick(r, 'next', [
+    `Next step: ${joinList(nxt)}`,
+    `To keep improving, ${he} should ${joinList(nxt)}`,
+    `For next semester, ${he} is encouraged to ${joinList(nxt)}`,
+  ])));
+  return out.join(' ');
+}
+
+// Versi Bahasa Indonesia dari komentar di atas (kalimat yang sama, diterjemahkan).
+function composeCommentId(r) {
+  const L = LEVELS[r.level] || LEVELS.starter;
+  const T = LEVELS_ID[r.level] || LEVELS_ID.starter;
+  const name = `Ananda ${firstName(r.student_name)}`;
+  const str = (r.strengths || []).map((i) => T.strengths[i]).filter(Boolean);
+  const nxt = (r.next_steps || []).map((i) => T.nextSteps[i]).filter(Boolean);
+  const dan = (xs) => joinList(xs, 'dan');
+  const out = [];
+  out.push(str.length ? pick(r, 'open', [
+    `${name} ${dan(str)}.`,
+    `Pada semester ini, ${name} ${dan(str)}.`,
+    `${name} menunjukkan kemajuan yang baik di level ${L.name}: ia ${dan(str)}.`,
+  ]) : pick(r, 'open', [
+    `${name} menunjukkan kemajuan yang baik di level ${L.name} semester ini.`,
+    `${name} mulai nyaman belajar di level ${L.name} dan kemampuan bahasa Inggrisnya berkembang sedikit demi sedikit.`,
+    `${name} telah mempelajari materi level ${L.name} semester ini dengan rasa percaya diri yang terus tumbuh.`,
+  ]));
+  const g = attitudeGroups(r);
+  const id = (xs) => dan(xs.map((x) => ATTRIBUTES_ID[x]));
+  if (g.always.length) out.push(`Ia selalu ${id(g.always)} di kelas${g.usually.length ? `, serta biasanya ${id(g.usually)}` : ''}.`);
+  else if (g.usually.length) out.push(`Ia biasanya ${id(g.usually)} di kelas.`);
+  else if (!g.grow.length) out.push(pick(r, 'att', [
+    'Ia menunjukkan usaha yang baik dan sikap yang positif di kelas.',
+    'Ia belajar dengan sungguh-sungguh dan selalu bersikap positif.',
+    'Ia mengikuti pelajaran dengan sikap yang baik dan berusaha sebaik mungkin.',
+  ]));
+  if (g.grow.length) out.push(`Ia sedang belajar untuk lebih ${id(g.grow)}.`);
+  if (nxt.length) out.push(endSentence(pick(r, 'next', [
+    `Langkah selanjutnya: ${dan(nxt)}`,
+    `Agar terus berkembang, ${name} perlu ${dan(nxt)}`,
+    `Untuk semester depan, ${name} disarankan untuk ${dan(nxt)}`,
+  ])));
+  return out.join(' ');
+}
+
+// Format komentar lama (sebelum ada variasi), untuk mengenali komentar yang belum diedit tutor.
+function legacyComment(r) {
   const L = LEVELS[r.level];
-  const str = (r.strengths || []).map((i) => pron(L.strengths[i], r.gender)).filter(Boolean);
-  const nxt = (r.next_steps || []).map((i) => pron(L.nextSteps[i], r.gender)).filter(Boolean);
+  if (!L) return '';
+  const str = (r.strengths || []).map((i) => pron(L.strengths[i] || '', r.gender)).filter(Boolean);
+  const nxt = (r.next_steps || []).map((i) => pron(L.nextSteps[i] || '', r.gender)).filter(Boolean);
   let out = str.length
     ? `${firstName(r.student_name)} ${joinList(str)}. `
     : `${firstName(r.student_name)} has made steady progress in ${L.name} this semester. `;
@@ -28,6 +122,26 @@ function composeComment(r) {
   if (nxt.length) out += `Next step: ${joinList(nxt)}`.replace(/[."]*$/, (m) => (m.includes('"') ? '."' : '.'));
   return out.trim();
 }
+
+// Komentar format lama yang belum diedit tutor (juga yang dibuat sebelum
+// Banin/Banat atau pilihan komentar diisi).
+function isLegacy(r) {
+  const c = (r.comment || '').trim();
+  if (!c) return false;
+  for (const gender of [r.gender, '']) {
+    for (const pickNone of [false, true]) {
+      const x = { ...r, gender, ...(pickNone ? { strengths: [], next_steps: [] } : {}) };
+      if (c === legacyComment(x)) return true;
+    }
+  }
+  return false;
+}
+// Komentar masih buatan otomatis (belum ditulis ulang tutor)?
+const commentIsAuto = (r) => !(r.comment || '').trim() || r.comment.trim() === composeComment(r) || isLegacy(r);
+const commentEn = (r) => (isLegacy(r) ? composeComment(r) : r.comment || '');
+// Terjemahan otomatis hanya untuk komentar otomatis; komentar tulisan tutor
+// memakai terjemahan yang disimpan (comment_id).
+const commentId = (r) => (r.comment_id || '').trim() || (r.comment && commentIsAuto(r) ? composeCommentId(r) : '');
 
 function candoFor(level, skill, v) {
   const c = LEVELS[level].cando[skill];
@@ -121,7 +235,7 @@ function reportHtml(r, ctx) {
     <table class="r-attr"><tr>${ATTRIBUTES.map((a) => `<th>${a}</th>`).join('')}</tr><tr>${ATTRIBUTES.map((a) => `<td>${esc(attrs[a] || '—')}</td>`).join('')}</tr></table>
 
     <h3><span>4</span>Tutor's comment</h3>
-    <div class="r-comment">${esc(r.comment) || '&nbsp;'}</div>
+    <div class="r-comment"><p>${esc(commentEn(r)) || '&nbsp;'}</p>${commentId(r) ? `<p class="r-comment-id"><small>Bahasa Indonesia</small>${esc(commentId(r))}</p>` : ''}</div>
 
     <div class="r-place">${esc(term.report_date)}</div>
     <div class="r-sign">
