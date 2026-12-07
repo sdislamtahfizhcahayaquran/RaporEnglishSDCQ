@@ -371,9 +371,6 @@ function renderEditor() {
       <textarea data-f="comment" rows="4" ${d}>${esc(r.comment)}</textarea>
       <span class="field-label">Bahasa Indonesia</span>
       <textarea data-f="comment_id" rows="4" ${idCol && !dis ? '' : 'disabled'} placeholder="${commentIsAuto(r) ? 'Translated automatically' : 'Write the Indonesian version of the comment above'}">${esc(commentId(r))}</textarea>
-      <p class="hint small-gap">${idCol
-        ? 'Translated automatically from the choices above. If you rewrite the English comment yourself, update this too. Clear it to go back to the automatic translation.'
-        : 'Translated automatically from the choices above. Editing will be possible once the database update has been run.'}</p>
     `)}
 
     <details class="adjust profile">
