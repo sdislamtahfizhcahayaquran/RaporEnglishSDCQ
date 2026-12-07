@@ -302,9 +302,7 @@ function renderEditor() {
   const L = LEVELS[r.level] || LEVELS.starter;
   const dis = locked();
   const d = dis ? 'disabled' : '';
-  const sh = r.shields || {};
-  const idCol = app.rows.some((x) => 'comment_id' in x);
-  const na = notAssessed(r);
+  const sh = r.shields || {};  const na = notAssessed(r);
   const done = stepsDone(r);
   const count = done.filter(Boolean).length;
   const isEnd = term()?.period === 'END';
@@ -369,8 +367,6 @@ function renderEditor() {
       <div class="chips" data-arr="next_steps">${L.nextSteps.map((t, i) => `<button type="button" data-v="${i}" class="${(r.next_steps || []).includes(i) ? 'on' : ''}" ${d}>${esc(pron(t, r.gender))}</button>`).join('')}</div>
       <span class="field-label">Comment (English)</span>
       <textarea data-f="comment" rows="4" ${d}>${esc(r.comment)}</textarea>
-      <span class="field-label">Bahasa Indonesia</span>
-      <textarea data-f="comment_id" rows="4" ${idCol && !dis ? '' : 'disabled'} placeholder="${commentIsAuto(r) ? 'Translated automatically' : 'Write the Indonesian version of the comment above'}">${esc(commentId(r))}</textarea>
     `)}
 
     <details class="adjust profile">
