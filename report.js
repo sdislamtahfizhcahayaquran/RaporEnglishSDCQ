@@ -235,7 +235,7 @@ function reportHtml(r, ctx) {
     <table class="r-attr"><tr>${ATTRIBUTES.map((a) => `<th>${a}</th>`).join('')}</tr><tr>${ATTRIBUTES.map((a) => `<td>${esc(attrs[a] || '—')}</td>`).join('')}</tr></table>
 
     <h3><span>4</span>Tutor's comment</h3>
-    <div class="r-comment"><p>${esc(commentEn(r)) || '&nbsp;'}</p>${commentId(r) ? `<p class="r-comment-id"><small>Bahasa Indonesia</small>${esc(commentId(r))}</p>` : ''}</div>
+    <div class="r-comment"><p>${esc(commentEn(r)) || '&nbsp;'}</p></div>
 
     <div class="r-place">${esc(term.report_date)}</div>
     <div class="r-sign">
