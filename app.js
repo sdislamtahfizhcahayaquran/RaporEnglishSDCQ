@@ -195,6 +195,7 @@ function showView(v) {
   document.body.classList.toggle('show-print', v === 'print');
   if (v === 'print') renderPrint();
   if (v === 'tutors') renderTutors();
+  if (v === 'placement') renderPlacement();
   if (v === 'admin') renderAdmin();
 }
 
