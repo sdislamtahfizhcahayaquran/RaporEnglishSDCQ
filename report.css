@@ -27,7 +27,7 @@ body.show-print #print-area { display: block; padding: 0 20px 60px; }
 .sheet h3 { display: flex; align-items: center; gap: 8px; font-size: 12.5pt; color: var(--green-dark); margin: 16px 0 8px; }
 .sheet h3 span { width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #fff; font-size: 10pt; display: inline-flex; align-items: center; justify-content: center; }
 .r-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.r-summary > div { background: var(--green-soft); border-radius: 10px; padding: 10px 12px; }
+.r-summary > div { background: rgba(27, 122, 62, .09); border-radius: 10px; padding: 10px 12px; }
 .r-summary small { display: block; color: var(--muted); font-size: 9.5pt; }
 .r-summary strong { display: block; font-size: 15pt; color: var(--green-dark); margin: 2px 0; }
 .r-summary em { display: block; font-style: normal; font-size: 9.5pt; color: var(--ink); }
@@ -43,7 +43,7 @@ body.show-print #print-area { display: block; padding: 0 20px 60px; }
 .r-legend { color: var(--muted); font-size: 9pt; margin: 6px 0 0; }
 .r-attr th { color: var(--muted); font-weight: 400; font-size: 10pt; padding: 4px; border-bottom: 1px solid var(--line); }
 .r-attr td { text-align: center; padding: 6px 4px; font-weight: 600; }
-.r-comment { border-left: 4px solid var(--lime); background: #fafcfa; padding: 10px 14px; min-height: 60px; text-align: justify; }
+.r-comment { border-left: 4px solid var(--lime); background: rgba(140, 198, 63, .06); padding: 10px 14px; min-height: 60px; text-align: justify; }
 .r-comment p { margin: 0; }
 .r-comment .r-comment-id { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--muted); font-style: italic; font-size: 10pt; }
 .r-comment .r-comment-id small { display: block; font-style: normal; font-size: 8.5pt; letter-spacing: .3px; margin-bottom: 2px; }
