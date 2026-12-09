@@ -14,7 +14,7 @@ body.show-print #print-area { display: block; padding: 0 20px 60px; }
 /* Watermark logo CQ, di belakang isi rapor. */
 .sheet { isolation: isolate; }
 .sheet::before { content: ""; position: absolute; left: 50%; top: 52%; width: 125mm; height: 125mm; transform: translate(-50%, -50%);
-  background: url(logo-cq.png) center / contain no-repeat; opacity: .07; pointer-events: none; z-index: -1; }
+  background: url(logo-cq.png) center / contain no-repeat; opacity: .14; pointer-events: none; z-index: -1; }
 .sheet table { width: 100%; border-collapse: collapse; }
 .r-head { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid var(--green); padding-bottom: 10px; }
 .r-head img { width: 64px; height: 64px; }
